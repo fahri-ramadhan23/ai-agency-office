@@ -2,6 +2,20 @@ import { exportPublicSnapshot, recordAgentEvent } from './db.mjs';
 
 const args = process.argv.slice(2);
 
+async function tryNotifyRunningServer(payload) {
+  try {
+    const res = await fetch('http://127.0.0.1:4177/api/agent-event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   if (args.includes('--export-only')) {
     const snap = exportPublicSnapshot();
@@ -18,26 +32,14 @@ async function main() {
     message = 'Aktivitas baru dicatat.',
     divisionKey,
   ] = args;
+
   const payload = { actorId, targetId, packetLabel, message, divisionKey };
-
-  // Prefer live server so connected browser tabs receive SSE immediately without duplicate DB rows.
-  try {
-    const res = await fetch('http://127.0.0.1:4177/api/agent-event', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      console.log(`Broadcasted live event #${data.event.id}: [${actorId} -> ${targetId}] ${packetLabel}`);
-      return;
-    }
-  } catch {
-    // Server offline: persist directly to SQLite and export static snapshot.
-  }
-
-  const result = recordAgentEvent(payload);
-  console.log(`Logged offline event #${result.event.id}: [${actorId} -> ${targetId}] ${packetLabel}`);
+  // Prefer live server so SQLite insert + SSE broadcast + snapshot happen once
+  const remote = await tryNotifyRunningServer(payload);
+  const result = remote || recordAgentEvent(payload);
+  console.log(
+    `Logged event #${result.event.id} (${remote ? 'live-server' : 'direct-sqlite'}): [${actorId} -> ${targetId}] ${packetLabel}`
+  );
 }
 
 main();

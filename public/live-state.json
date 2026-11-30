@@ -1,6 +1,6 @@
 {
   "sourceMode": "snapshot",
-  "updatedAt": "2026-11-30T02:44:03.533Z",
+  "updatedAt": "2026-11-30T02:48:08.693Z",
   "kpis": {
     "submissions": 61,
     "demos": 13,
@@ -73,8 +73,8 @@
       "divisionKey": "editorial",
       "priority": "Normal",
       "status": "pending_ceo",
-      "createdAt": "09:44",
-      "updatedAt": "09:44"
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
     },
     {
       "id": 2,
@@ -85,8 +85,8 @@
       "divisionKey": "qafinance",
       "priority": "Tinggi",
       "status": "pending_ceo",
-      "createdAt": "09:44",
-      "updatedAt": "09:44"
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
     },
     {
       "id": 1,
@@ -97,8 +97,8 @@
       "divisionKey": "engineering",
       "priority": "Tinggi",
       "status": "pending_ceo",
-      "createdAt": "09:44",
-      "updatedAt": "09:44"
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
     },
     {
       "id": 6,
@@ -109,8 +109,8 @@
       "divisionKey": "editorial",
       "priority": "Normal",
       "status": "in_progress",
-      "createdAt": "09:44",
-      "updatedAt": "09:44"
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
     },
     {
       "id": 5,
@@ -121,8 +121,8 @@
       "divisionKey": "qafinance",
       "priority": "Normal",
       "status": "in_progress",
-      "createdAt": "09:44",
-      "updatedAt": "09:44"
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
     },
     {
       "id": 4,
@@ -133,8 +133,8 @@
       "divisionKey": "editorial",
       "priority": "Tinggi",
       "status": "in_progress",
-      "createdAt": "09:44",
-      "updatedAt": "09:44"
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
     },
     {
       "id": 7,
@@ -145,8 +145,8 @@
       "divisionKey": "engineering",
       "priority": "Tinggi",
       "status": "completed",
-      "createdAt": "09:44",
-      "updatedAt": "09:44"
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
     }
   ],
   "feed": [
