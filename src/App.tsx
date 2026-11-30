@@ -1,8 +1,10 @@
 import { type CSSProperties, type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Database,
   ExternalLink,
   Pause,
   Play,
@@ -19,13 +21,18 @@ import {
   INITIAL_DIVISION_STATS,
   INITIAL_FEED,
   INITIAL_WEEKLY_DATA,
+  OfficeStatePayload,
+  OfficeTask,
   SIMULATION_SCENARIOS,
   WeeklyPoint,
   WorkflowHop,
 } from './data/officeData';
 import { OfficeCanvas } from './components/OfficeCanvas';
 import { AnalyticsCharts } from './components/AnalyticsCharts';
+import { BrandLogo } from './components/BrandLogo';
 import { OfficeScene } from './scene/OfficeScene';
+
+const STORAGE_KEY = 'fahri_agent_office_state_v1';
 
 function formatClock(): string {
   const d = new Date();
@@ -47,14 +54,70 @@ export function App() {
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
 
+  const [sourceMode, setSourceMode] = useState<'sqlite' | 'snapshot'>('snapshot');
+  const [submissionsCount, setSubmissionsCount] = useState(61);
   const [demosCount, setDemosCount] = useState(13);
+  const [bidsCount, setBidsCount] = useState(4);
   const [weeklyData, setWeeklyData] = useState<WeeklyPoint[]>(INITIAL_WEEKLY_DATA);
   const [divisionStats, setDivisionStats] = useState<DivisionStat[]>(INITIAL_DIVISION_STATS);
+  const [tasks, setTasks] = useState<OfficeTask[]>([]);
   const [feed, setFeed] = useState<FeedEntry[]>(INITIAL_FEED);
 
   const [targetDiv, setTargetDiv] = useState<AgentId>('engineering');
   const [priority, setPriority] = useState<'Tinggi' | 'Normal'>('Tinggi');
   const [taskTitle, setTaskTitle] = useState('Rilis Aplikasi Web & Audit QA');
+
+  const applyServerState = useCallback((payload: OfficeStatePayload, persistLocal = false) => {
+    setSourceMode(payload.sourceMode);
+    setSubmissionsCount(payload.kpis.submissions);
+    setDemosCount(payload.kpis.demos);
+    setBidsCount(payload.kpis.bids);
+    setWeeklyData(payload.weeklyData);
+    setDivisionStats(payload.divisionStats);
+    setTasks(payload.tasks);
+    setFeed(payload.feed);
+    if (persistLocal) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // Ignore storage quota errors cleanly.
+      }
+    }
+  }, []);
+
+  const persistSnapshotState = useCallback(
+    (next: {
+      submissions: number;
+      demos: number;
+      bids: number;
+      weeklyData: WeeklyPoint[];
+      divisionStats: DivisionStat[];
+      tasks: OfficeTask[];
+      feed: FeedEntry[];
+    }) => {
+      if (sourceMode === 'sqlite') return;
+      try {
+        const snapshot: OfficeStatePayload = {
+          sourceMode: 'snapshot',
+          updatedAt: new Date().toISOString(),
+          kpis: {
+            submissions: next.submissions,
+            demos: next.demos,
+            bids: next.bids,
+            efficiency: 98,
+          },
+          weeklyData: next.weeklyData,
+          divisionStats: next.divisionStats,
+          tasks: next.tasks,
+          feed: next.feed,
+        };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      } catch {
+        // Ignore storage write issues cleanly.
+      }
+    },
+    [sourceMode]
+  );
 
   const pushFeed = useCallback((tag: string, accentHex: string, text: string) => {
     setFeed((prev) => [
@@ -65,7 +128,7 @@ export function App() {
         time: formatClock(),
         text,
       },
-      ...prev.slice(0, 11),
+      ...prev.slice(0, 14),
     ]);
   }, []);
 
@@ -104,8 +167,65 @@ export function App() {
           scheduleNextScenario();
         }
       });
-    }, 1100);
+    }, 1300);
   }, [runHops]);
+
+  // Connect to local SQLite+SSE server when available, else load static DB snapshot + localStorage
+  useEffect(() => {
+    let eventSource: EventSource | null = null;
+    const isLocalBridge =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+    async function loadInitialState() {
+      if (isLocalBridge) {
+        try {
+          const res = await fetch('/api/state');
+          if (res.ok) {
+            const payload = (await res.json()) as OfficeStatePayload;
+            applyServerState(payload);
+            eventSource = new EventSource('/api/events');
+            eventSource.onmessage = (ev) => {
+              const msg = JSON.parse(ev.data) as {
+                type: string;
+                state?: OfficeStatePayload;
+                event?: { actorId: AgentId; targetId: AgentId; packetLabel: string; message: string };
+              };
+              if (msg.state) applyServerState(msg.state);
+              if (msg.type === 'update' && msg.event && sceneRef.current) {
+                const { actorId, targetId, packetLabel, message } = msg.event;
+                void runHops([{ actor: actorId, target: targetId, packetLabel, logText: message }]);
+              }
+            };
+            return;
+          }
+        } catch {
+          // Fallback seamlessly to snapshot file below
+        }
+      }
+
+      try {
+        const snapRes = await fetch('./live-state.json');
+        if (snapRes.ok) {
+          const baseSnap = (await snapRes.json()) as OfficeStatePayload;
+          const savedRaw = window.localStorage.getItem(STORAGE_KEY);
+          if (savedRaw) {
+            const saved = JSON.parse(savedRaw) as OfficeStatePayload;
+            applyServerState({ ...baseSnap, ...saved, sourceMode: 'snapshot' });
+          } else {
+            applyServerState(baseSnap);
+          }
+        }
+      } catch {
+        // Keep seeded UI fallback cleanly
+      }
+    }
+
+    void loadInitialState();
+
+    return () => {
+      eventSource?.close();
+    };
+  }, [applyServerState, runHops]);
 
   const handleSceneReady = useCallback(
     (scene: OfficeScene) => {
@@ -150,66 +270,205 @@ export function App() {
     setLeftOpen(true);
   }, []);
 
-  const handleDispatchSubmit = (e: FormEvent) => {
+  const triggerTaskExecutionFlow = useCallback(
+    (divisionKey: AgentId, title: string, valueLabel: string, isFromApproval: boolean) => {
+      const targetInfo = AGENTS[divisionKey] || AGENTS.engineering;
+      const shortTag = title.length > 18 ? `${title.slice(0, 16)}..` : title;
+      const customHops: WorkflowHop[] = [
+        {
+          actor: 'ceo',
+          target: 'manager',
+          packetLabel: `ACC (${priority}): ${shortTag}`,
+          logText: isFromApproval
+            ? `Boss Fahri menyetujui "${title}" (${valueLabel}) dan menyerahkan ke Aria.`
+            : `Boss Fahri mengantar perintah "${title}" ke meja Manager Aria.`,
+        },
+        {
+          actor: 'manager',
+          target: divisionKey,
+          packetLabel: `Tugas: ${shortTag}`,
+          logText: `Manager Aria meneruskan brief ke ${targetInfo.name} (${targetInfo.divisionName}).`,
+        },
+      ];
+
+      if (divisionKey !== 'qafinance') {
+        customHops.push({
+          actor: divisionKey,
+          target: 'qafinance',
+          packetLabel: 'Audit QA Akhir',
+          logText: `${targetInfo.name} mengirim hasil ke Bima untuk lolos QC.`,
+        });
+      }
+
+      customHops.push({
+        actor: 'qafinance',
+        target: 'ceo',
+        packetLabel: 'Selesai & Lapor CEO',
+        logText: `Bima mengantar laporan konfirmasi "${title}" kembali ke Ruang Direksi.`,
+      });
+
+      setIsPlaying(true);
+      isPlayingRef.current = true;
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+
+      void runHops(customHops, () => {
+        if (isPlayingRef.current) scheduleNextScenario();
+      });
+    },
+    [priority, runHops, scheduleNextScenario]
+  );
+
+  const handleConfirmTask = async (task: OfficeTask, decision: 'approved' | 'deferred') => {
+    if (sourceMode === 'sqlite') {
+      try {
+        const res = await fetch(`/api/tasks/${task.id}/confirm`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ decision }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { state: OfficeStatePayload };
+          applyServerState(data.state);
+          if (decision === 'approved') {
+            triggerTaskExecutionFlow(task.divisionKey, task.title, task.valueLabel, true);
+          }
+          return;
+        }
+      } catch {
+        // Fall through to local snapshot state update
+      }
+    }
+
+    const nextTasks: OfficeTask[] = tasks.map((t) =>
+      t.id === task.id
+        ? { ...t, status: decision === 'approved' ? 'in_progress' : 'deferred', updatedAt: formatClock() }
+        : t
+    );
+
+    const nextDemos =
+      decision === 'approved' && task.divisionKey === 'engineering' ? demosCount + 1 : demosCount;
+    const nextWeekly =
+      decision === 'approved'
+        ? weeklyData.map((p, i) => (i === weeklyData.length - 1 ? { ...p, value: p.value + 1 } : p))
+        : weeklyData;
+    const nextDivStats =
+      decision === 'approved'
+        ? divisionStats.map((d) => (d.key === task.divisionKey ? { ...d, count: d.count + 1 } : d))
+        : divisionStats;
+    const newEntry: FeedEntry = {
+      id: `${Date.now()}`,
+      tag: decision === 'approved' ? 'KONFIRMASI CEO' : 'DITUNDA CEO',
+      accentHex: decision === 'approved' ? '#059669' : '#64748b',
+      time: formatClock(),
+      text:
+        decision === 'approved'
+          ? `CEO mengonfirmasi & mengeksekusi "${task.title}" (${task.valueLabel}).`
+          : `CEO menunda "${task.title}" untuk ditinjau nanti.`,
+    };
+    const nextFeed = [newEntry, ...feed.slice(0, 14)];
+
+    setTasks(nextTasks);
+    setDemosCount(nextDemos);
+    setWeeklyData(nextWeekly);
+    setDivisionStats(nextDivStats);
+    setFeed(nextFeed);
+
+    persistSnapshotState({
+      submissions: submissionsCount,
+      demos: nextDemos,
+      bids: bidsCount,
+      weeklyData: nextWeekly,
+      divisionStats: nextDivStats,
+      tasks: nextTasks,
+      feed: nextFeed,
+    });
+
+    if (decision === 'approved') {
+      triggerTaskExecutionFlow(task.divisionKey, task.title, task.valueLabel, true);
+    }
+  };
+
+  const handleDispatchSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const cleanTitle = taskTitle.trim() || 'Instruksi Prioritas CEO';
-    const targetInfo = AGENTS[targetDiv];
-    const shortTag = cleanTitle.length > 18 ? `${cleanTitle.slice(0, 16)}..` : cleanTitle;
 
-    const customHops: WorkflowHop[] = [
+    if (sourceMode === 'sqlite') {
+      try {
+        const res = await fetch('/api/tasks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: cleanTitle,
+            divisionKey: targetDiv,
+            priority,
+            source: 'Perintah CEO',
+            valueLabel: 'Internal Studio',
+          }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { state: OfficeStatePayload };
+          applyServerState(data.state);
+          triggerTaskExecutionFlow(targetDiv, cleanTitle, 'Internal Studio', false);
+          return;
+        }
+      } catch {
+        // Fallback smoothly below
+      }
+    }
+
+    const createdTask: OfficeTask = {
+      id: Date.now(),
+      code: `CEO-${String(Date.now()).slice(-4)}`,
+      title: cleanTitle,
+      source: 'Perintah CEO',
+      valueLabel: 'Internal Studio',
+      divisionKey: targetDiv,
+      priority,
+      status: 'in_progress',
+      createdAt: formatClock(),
+      updatedAt: formatClock(),
+    };
+    const nextTasks = [createdTask, ...tasks];
+    const nextDemos = demosCount + 1;
+    const nextWeekly = weeklyData.map((p, i) => (i === weeklyData.length - 1 ? { ...p, value: p.value + 1 } : p));
+    const nextDivStats = divisionStats.map((d) =>
+      d.key === targetDiv ? { ...d, count: d.count + 1 } : d
+    );
+    const nextFeed = [
       {
-        actor: 'ceo',
-        target: 'manager',
-        packetLabel: `CEO (${priority}): ${shortTag}`,
-        logText: `Boss Fahri mengantar perintah "${cleanTitle}" ke meja Manager Aria.`,
+        id: `${Date.now()}`,
+        tag: 'CEO',
+        accentHex: '#b45309',
+        time: formatClock(),
+        text: `Boss Fahri menugaskan "${cleanTitle}" ke divisi ${targetDiv.toUpperCase()}.`,
       },
-      {
-        actor: 'manager',
-        target: targetDiv,
-        packetLabel: `Kerjakan: ${shortTag}`,
-        logText: `Manager Aria menugaskan ${targetInfo.name} (${targetInfo.divisionName}).`,
-      },
+      ...feed.slice(0, 14),
     ];
 
-    if (targetDiv !== 'qafinance') {
-      customHops.push({
-        actor: targetDiv,
-        target: 'qafinance',
-        packetLabel: 'Audit QA Akhir',
-        logText: `${targetInfo.name} menyerahkan hasil ke Bima untuk lolos uji QA.`,
-      });
-    }
+    setTasks(nextTasks);
+    setDemosCount(nextDemos);
+    setWeeklyData(nextWeekly);
+    setDivisionStats(nextDivStats);
+    setFeed(nextFeed);
 
-    customHops.push({
-      actor: 'qafinance',
-      target: 'ceo',
-      packetLabel: 'Selesai & Siap Rilis',
-      logText: `Bima mengantar laporan "${cleanTitle}" kembali ke Ruang Direksi CEO.`,
+    persistSnapshotState({
+      submissions: submissionsCount,
+      demos: nextDemos,
+      bids: bidsCount,
+      weeklyData: nextWeekly,
+      divisionStats: nextDivStats,
+      tasks: nextTasks,
+      feed: nextFeed,
     });
 
-    setIsPlaying(true);
-    isPlayingRef.current = true;
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-
-    void runHops(customHops, () => {
-      setDemosCount((c) => c + 1);
-      setWeeklyData((prev) =>
-        prev.map((p, i) => (i === prev.length - 1 ? { ...p, value: p.value + 1 } : p))
-      );
-      setDivisionStats((prev) =>
-        prev.map((d) => (d.key === targetDiv ? { ...d, count: d.count + 1 } : d))
-      );
-      pushFeed('SELESAI', '#059669', `"${cleanTitle}" rampung di ${targetInfo.divisionName} dan tercatat.`);
-      if (isPlayingRef.current) {
-        scheduleNextScenario();
-      }
-    });
+    triggerTaskExecutionFlow(targetDiv, cleanTitle, 'Internal Studio', false);
   };
 
   const selectedAgent = AGENTS[selectedAgentId];
+  const pendingTasks = tasks.filter((t) => t.status === 'pending_ceo');
 
   return (
     <div className="office-shell">
@@ -218,18 +477,24 @@ export function App() {
       {/* Top Architectural Command Bar */}
       <header className="hud-topbar">
         <div className="brand-wrap">
-          <img className="brand-avatar" src="./profile.jpg" alt="Moh Fahri Ramadhan" />
+          <BrandLogo />
           <div>
-            <h1 className="brand-title">Fahri Studio &bull; Kantor Virtual 3D</h1>
-            <p className="brand-sub">Boss: Moh Fahri Ramadhan &bull; 6 Divisi Aktif</p>
+            <h1 className="brand-title">FAHRI AGENT OFFICE</h1>
+            <div className="brand-sub-row">
+              <p className="brand-sub">Executive 3D Operations &bull; Moh Fahri Ramadhan</p>
+              <span className={`db-badge ${sourceMode === 'sqlite' ? 'is-live' : 'is-snapshot'}`}>
+                <Database size={10} />
+                <span>{sourceMode === 'sqlite' ? 'SQLite Live' : 'Snapshot DB'}</span>
+              </span>
+            </div>
           </div>
         </div>
 
         <div className="kpi-strip">
-          <div className="kpi-pill">Pengajuan <strong>61</strong></div>
+          <div className="kpi-pill">Pengajuan <strong>{submissionsCount}</strong></div>
           <div className="kpi-pill">Karya Live <strong>{demosCount}</strong></div>
-          <div className="kpi-pill">Bid Aktif <strong>4 (Rp6,7 Jt)</strong></div>
-          <div className="kpi-pill">Efisiensi <strong>98%</strong></div>
+          <div className="kpi-pill">Bid Aktif <strong>{bidsCount} (Rp6,7 Jt)</strong></div>
+          <div className="kpi-pill">Menunggu ACC <strong>{pendingTasks.length}</strong></div>
         </div>
 
         <div className="controls-group">
@@ -355,10 +620,10 @@ export function App() {
         )}
       </aside>
 
-      {/* Top-Right CEO Task Dispatcher & Activity Feed */}
-      <aside className="hud-top-right" aria-label="Perintah CEO dan Log Aktivitas">
+      {/* Top-Right CEO Confirmation Queue, Task Dispatch & Activity Feed */}
+      <aside className="hud-top-right" aria-label="Konfirmasi CEO dan Aktivitas">
         <div className="drawer-header">
-          <strong style={{ fontSize: '0.8rem' }}>Perintah CEO &amp; Aktivitas</strong>
+          <strong style={{ fontSize: '0.8rem' }}>Meja Kerja &amp; Konfirmasi CEO</strong>
           <button
             type="button"
             className="icon-toggle"
@@ -371,7 +636,49 @@ export function App() {
 
         {rightOpen && (
           <div className="drawer-body">
-            <form className="ceo-form" onSubmit={handleDispatchSubmit}>
+            {/* Real CEO Confirmation Queue */}
+            <div className="confirm-section">
+              <div className="feed-title">
+                <span>Menunggu Konfirmasi CEO</span>
+                <span>{pendingTasks.length} tugas</span>
+              </div>
+              {pendingTasks.length === 0 ? (
+                <div className="confirm-empty">
+                  <CheckCircle2 size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
+                  Semua antrean proyek sudah dikonfirmasi.
+                </div>
+              ) : (
+                <div className="confirm-list">
+                  {pendingTasks.map((task) => (
+                    <div key={task.id} className="confirm-card">
+                      <div className="confirm-meta">
+                        <span>{task.code} &bull; {task.source}</span>
+                        <span>{task.valueLabel}</span>
+                      </div>
+                      <p className="confirm-title">{task.title}</p>
+                      <div className="confirm-actions">
+                        <button
+                          type="button"
+                          className="btn-approve"
+                          onClick={() => void handleConfirmTask(task, 'approved')}
+                        >
+                          ACC &amp; Jalankan
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-defer"
+                          onClick={() => void handleConfirmTask(task, 'deferred')}
+                        >
+                          Tunda
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <form className="ceo-form" onSubmit={(e) => void handleDispatchSubmit(e)}>
               <div className="form-row">
                 <div className="field">
                   <label htmlFor="target-div">Divisi Tujuan</label>
@@ -400,7 +707,7 @@ export function App() {
               </div>
 
               <div className="field">
-                <label htmlFor="task-title">Instruksi Proyek</label>
+                <label htmlFor="task-title">Instruksi Baru CEO</label>
                 <input
                   id="task-title"
                   type="text"
@@ -409,39 +716,6 @@ export function App() {
                   value={taskTitle}
                   onChange={(e) => setTaskTitle(e.target.value)}
                 />
-              </div>
-
-              <div className="chip-row">
-                <button
-                  type="button"
-                  className="preset-btn"
-                  onClick={() => {
-                    setTargetDiv('engineering');
-                    setTaskTitle('Deploy Web Demo + GitHub');
-                  }}
-                >
-                  Web + GitHub
-                </button>
-                <button
-                  type="button"
-                  className="preset-btn"
-                  onClick={() => {
-                    setTargetDiv('hunter');
-                    setTaskTitle('Scan Proyek & Bid Baru');
-                  }}
-                >
-                  Cari Proyek
-                </button>
-                <button
-                  type="button"
-                  className="preset-btn"
-                  onClick={() => {
-                    setTargetDiv('qafinance');
-                    setTaskTitle('Audit QC XLSX & Invoice');
-                  }}
-                >
-                  QC &amp; Cair
-                </button>
               </div>
 
               <button type="submit" className="hud-btn hud-btn-primary" style={{ justifyContent: 'center', padding: '8px' }}>

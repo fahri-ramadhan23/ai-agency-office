@@ -80,6 +80,34 @@ export interface DivisionStat {
   count: number;
 }
 
+export interface OfficeTask {
+  id: number;
+  code: string;
+  title: string;
+  source: string;
+  valueLabel: string;
+  divisionKey: AgentId;
+  priority: 'Tinggi' | 'Normal';
+  status: 'pending_ceo' | 'in_progress' | 'completed' | 'deferred';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OfficeStatePayload {
+  sourceMode: 'sqlite' | 'snapshot';
+  updatedAt: string;
+  kpis: {
+    submissions: number;
+    demos: number;
+    bids: number;
+    efficiency: number;
+  };
+  weeklyData: WeeklyPoint[];
+  divisionStats: DivisionStat[];
+  tasks: OfficeTask[];
+  feed: FeedEntry[];
+}
+
 export const CORRIDOR_Z = -0.6;
 
 export const AGENTS: Record<AgentId, AgentProfile> = {

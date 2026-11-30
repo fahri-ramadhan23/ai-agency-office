@@ -314,3 +314,29 @@ export function createUniformTorsoTexture(
 
   return toTexture(canvas);
 }
+
+export function createOfficeSignTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(768, 192);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 768, 192);
+
+  // Subtle champagne-gold architectural double border
+  ctx.strokeStyle = '#c89d54';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(12, 12, 744, 168);
+  ctx.strokeStyle = 'rgba(200, 157, 84, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(22, 22, 724, 148);
+
+  // Elegant tracked corporate typography
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '700 44px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('FAHRI AGENT OFFICE', 384, 102);
+
+  ctx.fillStyle = '#d4af6a';
+  ctx.font = '600 18px sans-serif';
+  ctx.fillText('EXECUTIVE OPERATIONS  •  MOH FAHRI RAMADHAN', 384, 142);
+
+  return toTexture(canvas);
+}

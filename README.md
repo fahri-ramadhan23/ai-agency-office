@@ -1,33 +1,26 @@
-# Fahri Studio — Kantor Virtual 3D Multi-Agent
+# FAHRI AGENT OFFICE — Executive 3D Operations
 
-Aplikasi web interaktif 3D bergaya studio arsitektural modern (*Roblox-inspired 3D office*) yang dibangun menggunakan **React + TypeScript + Vite + Three.js** untuk memvisualisasikan cara kerja tim AI agent milik **Moh Fahri Ramadhan**.
+Sistem kantor virtual 3D interaktif (**React + TypeScript + Vite + Three.js**) yang terhubung langsung ke database **SQLite** lokal (`data/fahri_office.db`) serta real-time **Server-Sent Events (`SSE`)** untuk memantau alur kerja nyata dari pencarian proyek hingga audit & penagihan.
 
-## Arsitektur Ruangan & Divisi 3D
+## Arsitektur Sistem
 
-- **Ruang Direksi Eksekutif (Boss / CEO — Moh Fahri Ramadhan):** Ruang berpartisi kaca dengan lantai travertine, bingkai foto profil asli, sofa tamu, dan eksekutif berjas biru tua + dasi emas.
-- **Pusat Komando (Operations Manager — Aria):** Meja rapat tim, papan kanban dinding, serta koordinator berseragam blazer indigo & headset komunikasi.
-- **Divisi 1 — Job Hunter AI (Raka):** Pemantau peluang portal *Projects.co.id* dan kotak masuk lamaran jarak jauh.
-- **Divisi 2 — Engineering Lab (Dimas):** Pembangun aplikasi web interaktif, server rack mini, dan deployment GitHub Pages.
-- **Divisi 3 — Editorial & Docs (Nadia):** Penulis naskah media, proposal penawaran, dan spesifikasi SRS.
-- **Divisi 4 — QA & Finance Lead (Bima):** Pengaudit mutu kode/XLSX dan pengawal invoicing klien.
+- **Ruangan & Staf 3D (`src/scene/`):** Interior kantor modern dengan lantai kayu oak, marmer travertine, dinding panel kayu, papan nama 3D `FAHRI AGENT OFFICE`, bingkai foto `profile.jpg` di Ruang Direksi, serta 6 karakter 3D berseragam bergaya Roblox (*Moh Fahri Ramadhan [CEO]*, *Aria [Manager]*, *Raka [Job Hunter]*, *Dimas [Engineering]*, *Nadia [Editorial]*, *Bima [QA & Finance]*).
+- **Database Nyata SQLite (`server/db.mjs`):** Memakai modul bawaan Node.js `node:sqlite` tanpa instalasi server database tambahan (`tasks`, `activity_events`, `metrics_snapshot`).
+- **Live Office Server & Event Bridge (`server/officeServer.mjs`, `server/logEvent.mjs`):** Menjalankan REST API + SSE di port `4177` dan otomatis mengekspor snapshot aman ke `public/live-state.json` untuk GitHub Pages.
 
-## Fitur Utama
-
-1. **Kantor 3D Interaktif Penuh:** Putar kamera (`OrbitControls`), zoom, atau gunakan preset kamera (*Seluruh Kantor*, *Ruang CEO*, *Ruang Manager*, *4 Divisi Kerja*).
-2. **Karakter Berseragam Berjalan Antar Ruangan:** Setiap agen berjalan melewati koridor kaca membawa map tugas dari satu ruangan ke ruangan tujuan saat koordinasi berlangsung.
-3. **Perintah Langsung CEO & Analitik:** Kirim instruksi proyek langsung dari HUD untuk melihat karakter 3D mengeksekusi alur kerja, diikuti pembaruan KPI, grafik mingguan, grafik produktivitas divisi, dan log aktivitas.
-
-## Menjalankan Secara Lokal
-
-```bash
-npm install
-npm run dev
-```
-
-Build produksi TypeScript + Vite:
+## Cara Menjalankan Mode Database Live (Lokal)
 
 ```bash
 npm run build
+npm run office
 ```
 
-Live web: [https://fahri-ramadhan23.github.io/porto-baru/ai-office/](https://fahri-ramadhan23.github.io/porto-baru/ai-office/)
+Buka **`http://127.0.0.1:4177/`** di browser untuk memakai mode **SQLite Live**. Setiap tugas atau konfirmasi (`ACC & Jalankan` / `Tunda`) akan langsung tersimpan di `data/fahri_office.db`.
+
+Mengirim aktivitas nyata dari agen/CLI ke visualisasi kantor 3D:
+
+```bash
+node server/logEvent.mjs hunter manager "Bid Baru Masuk" "Raka menemukan proyek web baru."
+```
+
+Live showcase GitHub Pages: [https://fahri-ramadhan23.github.io/porto-baru/ai-office/](https://fahri-ramadhan23.github.io/porto-baru/ai-office/)

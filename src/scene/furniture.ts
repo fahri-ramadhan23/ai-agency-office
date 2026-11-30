@@ -5,6 +5,7 @@ import {
   createKanbanBoardTexture,
   createMonitorScreenTexture,
   createOakFloorTexture,
+  createOfficeSignTexture,
   createTravertineTexture,
   ScreenTheme,
 } from './textures';
@@ -419,6 +420,16 @@ export function buildOfficeEnvironment(scene: THREE.Scene): RoomHighlightMap {
   const ceoPortraitArt = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 1.28), portraitCanvasMat);
   ceoPortraitArt.position.set(-8.6, 2.25, -9.69);
   scene.add(ceoPortraitFrame, ceoPortraitArt);
+
+  // Executive 3D Wall Signboard: FAHRI AGENT OFFICE on Central North Pillar
+  const signBack = makeBox(4.35, 1.12, 0.09, new THREE.MeshStandardMaterial({ color: 0xc89d54, roughness: 0.3, metalness: 0.7 }));
+  signBack.position.set(0, 2.75, -9.83);
+  const signFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.2, 1.0),
+    new THREE.MeshStandardMaterial({ map: createOfficeSignTexture(), roughness: 0.35 })
+  );
+  signFace.position.set(0, 2.75, -9.78);
+  scene.add(signBack, signFace);
 
   // Kanban Strategy Board on Manager Room Wall
   const kanbanFrame = makeBox(3.1, 1.75, 0.08, trimMat);
