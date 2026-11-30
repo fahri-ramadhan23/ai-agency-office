@@ -1,0 +1,224 @@
+{
+  "sourceMode": "snapshot",
+  "updatedAt": "2026-11-30T04:43:10.608Z",
+  "kpis": {
+    "submissions": 61,
+    "demos": 14,
+    "bids": 4,
+    "efficiency": 98
+  },
+  "weeklyData": [
+    {
+      "day": "Sen",
+      "value": 11
+    },
+    {
+      "day": "Sel",
+      "value": 15
+    },
+    {
+      "day": "Rab",
+      "value": 14
+    },
+    {
+      "day": "Kam",
+      "value": 19
+    },
+    {
+      "day": "Jum",
+      "value": 23
+    },
+    {
+      "day": "Sab",
+      "value": 17
+    },
+    {
+      "day": "Min",
+      "value": 25
+    }
+  ],
+  "divisionStats": [
+    {
+      "key": "hunter",
+      "label": "Job Hunter",
+      "color": "#0284c7",
+      "count": 61
+    },
+    {
+      "key": "engineering",
+      "label": "Engineering",
+      "color": "#7c3aed",
+      "count": 17
+    },
+    {
+      "key": "editorial",
+      "label": "Editorial",
+      "color": "#059669",
+      "count": 22
+    },
+    {
+      "key": "qafinance",
+      "label": "QA & Finance",
+      "color": "#d97706",
+      "count": 19
+    }
+  ],
+  "tasks": [
+    {
+      "id": 6,
+      "code": "PRJ-PSP",
+      "title": "Esai Kerja Remote PerspektifSpace",
+      "source": "Email Redaksi",
+      "valueLabel": "Rp 100.000",
+      "divisionKey": "editorial",
+      "priority": "Normal",
+      "status": "in_progress",
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
+    },
+    {
+      "id": 5,
+      "code": "PRJ-FIG",
+      "title": "Bid Soal Figural & Numerik CPNS",
+      "source": "Projects.co.id",
+      "valueLabel": "Rp 400.000",
+      "divisionKey": "qafinance",
+      "priority": "Normal",
+      "status": "in_progress",
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
+    },
+    {
+      "id": 4,
+      "code": "PRJ-TW",
+      "title": "Bid Technical Writer SRS & Software",
+      "source": "Projects.co.id",
+      "valueLabel": "Rp 4.500.000",
+      "divisionKey": "editorial",
+      "priority": "Tinggi",
+      "status": "in_progress",
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
+    },
+    {
+      "id": 3,
+      "code": "MED-W6",
+      "title": "Follow-up Redaksi Pikiran Rakyat & Koran Jakarta",
+      "source": "Gmail Media",
+      "valueLabel": "Opini & Esai",
+      "divisionKey": "editorial",
+      "priority": "Normal",
+      "status": "in_progress",
+      "createdAt": "09:48",
+      "updatedAt": "11:12"
+    },
+    {
+      "id": 2,
+      "code": "PRJ-D7681D",
+      "title": "Paket Audit QC Modul CPNS",
+      "source": "Projects.co.id",
+      "valueLabel": "Rp 1.200.000",
+      "divisionKey": "qafinance",
+      "priority": "Tinggi",
+      "status": "in_progress",
+      "createdAt": "09:48",
+      "updatedAt": "11:12"
+    },
+    {
+      "id": 1,
+      "code": "PRJ-F5681D",
+      "title": "Bid Aplikasi Web Member (Pakjo073)",
+      "source": "Projects.co.id",
+      "valueLabel": "Rp 600.000",
+      "divisionKey": "engineering",
+      "priority": "Tinggi",
+      "status": "in_progress",
+      "createdAt": "09:48",
+      "updatedAt": "11:12"
+    },
+    {
+      "id": 7,
+      "code": "SYS-3D",
+      "title": "Integrasi FAHRI AGENT OFFICE 3D + SQLite",
+      "source": "Internal CEO",
+      "valueLabel": "Live System",
+      "divisionKey": "engineering",
+      "priority": "Tinggi",
+      "status": "completed",
+      "createdAt": "09:48",
+      "updatedAt": "09:48"
+    }
+  ],
+  "feed": [
+    {
+      "id": "7",
+      "actorId": "ceo",
+      "targetId": "engineering",
+      "tag": "KONFIRMASI CEO",
+      "accentHex": "#059669",
+      "packetLabel": "ACC: Bid Aplikasi Web..",
+      "text": "CEO mengonfirmasi & mengeksekusi \"Bid Aplikasi Web Member (Pakjo073)\" (Rp 600.000).",
+      "time": "11:12"
+    },
+    {
+      "id": "6",
+      "actorId": "ceo",
+      "targetId": "qafinance",
+      "tag": "KONFIRMASI CEO",
+      "accentHex": "#059669",
+      "packetLabel": "ACC: Paket Audit QC M..",
+      "text": "CEO mengonfirmasi & mengeksekusi \"Paket Audit QC Modul CPNS\" (Rp 1.200.000).",
+      "time": "11:12"
+    },
+    {
+      "id": "5",
+      "actorId": "ceo",
+      "targetId": "editorial",
+      "tag": "KONFIRMASI CEO",
+      "accentHex": "#059669",
+      "packetLabel": "ACC: Follow-up Redaks..",
+      "text": "CEO mengonfirmasi & mengeksekusi \"Follow-up Redaksi Pikiran Rakyat & Koran Jakarta\" (Opini & Esai).",
+      "time": "11:12"
+    },
+    {
+      "id": "4",
+      "actorId": "engineering",
+      "targetId": "ceo",
+      "tag": "ENG",
+      "accentHex": "#7c3aed",
+      "packetLabel": "Database Aktif",
+      "text": "Dimas mengaktifkan database SQLite nyata (fahri_office.db) untuk monitoring tugas.",
+      "time": "09:38"
+    },
+    {
+      "id": "3",
+      "actorId": "qafinance",
+      "targetId": "ceo",
+      "tag": "QA",
+      "accentHex": "#d97706",
+      "packetLabel": "4 Bid Siap Pantau",
+      "text": "Bima mengaudit 4 bid Projects.co.id aktif senilai total Rp 6.700.000.",
+      "time": "09:02"
+    },
+    {
+      "id": "2",
+      "actorId": "hunter",
+      "targetId": "manager",
+      "tag": "HNT",
+      "accentHex": "#0284c7",
+      "packetLabel": "Gelombang 6 Masuk",
+      "text": "Raka melaporkan kiriman ke Pikiran Rakyat, Koran Jakarta & PerspektifSpace tanpa bounce.",
+      "time": "08:52"
+    },
+    {
+      "id": "1",
+      "actorId": "manager",
+      "targetId": "ceo",
+      "tag": "MGR",
+      "accentHex": "#4f46e5",
+      "packetLabel": "Menunggu ACC CEO",
+      "text": "Aria menyiapkan 3 antrean pekerjaan prioritas untuk konfirmasi Boss Fahri.",
+      "time": "08:45"
+    }
+  ]
+}
