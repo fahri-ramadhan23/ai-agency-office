@@ -49,6 +49,7 @@ export class OfficeScene {
     targetPos: new THREE.Vector3(),
     targetLook: new THREE.Vector3(),
   };
+  private activePresetId: CameraPresetId = 'overview';
 
   // Active 3D avatar delivery state
   private activeWalk: WalkPlan | null = null;
@@ -67,7 +68,8 @@ export class OfficeScene {
     const h = container.clientHeight || window.innerHeight;
     this.camera = new THREE.PerspectiveCamera(42, w / h, 0.2, 120);
     const overview = CAMERA_PRESETS[0];
-    this.camera.position.set(overview.position.x, overview.position.y, overview.position.z);
+    const { position, target } = this.getResponsivePreset(overview.id);
+    this.camera.position.set(position.x, position.y, position.z);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
@@ -88,7 +90,7 @@ export class OfficeScene {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.075;
-    this.controls.target.set(overview.target.x, overview.target.y, overview.target.z);
+    this.controls.target.set(target.x, target.y, target.z);
     this.controls.maxPolarAngle = Math.PI * 0.44;
     this.controls.minPolarAngle = Math.PI * 0.14;
     this.controls.minDistance = 6.5;
@@ -146,6 +148,33 @@ export class OfficeScene {
     this.renderer.domElement.addEventListener('pointerup', this.handlePointerUp);
   }
 
+  private getResponsivePreset(presetId: CameraPresetId): { position: Vec3Tuple; target: Vec3Tuple } {
+    const preset = CAMERA_PRESETS.find((p) => p.id === presetId) || CAMERA_PRESETS[0];
+    const w = this.container.clientWidth || window.innerWidth;
+    const h = this.container.clientHeight || window.innerHeight;
+    const aspect = w / Math.max(h, 1);
+
+    const position = { ...preset.position };
+    const target = { ...preset.target };
+
+    if (presetId === 'overview') {
+      const dist = Math.hypot(position.x - target.x, position.y - target.y, position.z - target.z);
+      const pullBack = aspect < 0.75 ? Math.max(1.35, 0.92 / Math.max(aspect, 0.35)) : aspect < 1.1 ? 1.18 : 1;
+      const dir = new THREE.Vector3(position.x - target.x, position.y - target.y, position.z - target.z).normalize();
+      position.x = target.x + dir.x * dist * pullBack;
+      position.y = target.y + dir.y * dist * pullBack + (aspect < 0.75 ? 1.2 : 0);
+      position.z = target.z + dir.z * dist * pullBack;
+    } else if (aspect < 0.75) {
+      const dist = Math.hypot(position.x - target.x, position.y - target.y, position.z - target.z);
+      const dir = new THREE.Vector3(position.x - target.x, position.y - target.y, position.z - target.z).normalize();
+      position.x = target.x + dir.x * dist * 1.2;
+      position.y = target.y + dir.y * dist * 1.2 + 0.8;
+      position.z = target.z + dir.z * dist * 1.2;
+    }
+
+    return { position, target };
+  }
+
   private handleResize = (): void => {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
@@ -153,6 +182,7 @@ export class OfficeScene {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
     this.labelRenderer.setSize(w, h);
+    this.setCameraPreset(this.activePresetId);
   };
 
   private handlePointerDown = (ev: PointerEvent): void => {
@@ -196,10 +226,10 @@ export class OfficeScene {
   }
 
   public setCameraPreset(presetId: CameraPresetId): void {
-    const preset = CAMERA_PRESETS.find((p) => p.id === presetId);
-    if (!preset) return;
-    this.camLerp.targetPos.set(preset.position.x, preset.position.y, preset.position.z);
-    this.camLerp.targetLook.set(preset.target.x, preset.target.y, preset.target.z);
+    this.activePresetId = presetId;
+    const { position, target } = this.getResponsivePreset(presetId);
+    this.camLerp.targetPos.set(position.x, position.y, position.z);
+    this.camLerp.targetLook.set(target.x, target.y, target.z);
     this.camLerp.active = true;
   }
 

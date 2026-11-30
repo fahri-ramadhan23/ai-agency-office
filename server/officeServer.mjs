@@ -154,8 +154,8 @@ export function startOfficeServer(port = PORT) {
     serveStatic(url.pathname, res);
   });
 
-  server.listen(port, '127.0.0.1', () => {
-    console.log(`FAHRI AGENT OFFICE (SQLite + SSE) aktif di http://127.0.0.1:${port}`);
+  server.listen(port, '0.0.0.0', () => {
+    console.log(`FAHRI AGENT OFFICE (SQLite + SSE) aktif di http://127.0.0.1:${port} (LAN: http://172.16.0.127:${port})`);
   });
   return server;
 }

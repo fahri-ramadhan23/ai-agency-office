@@ -843,3 +843,75 @@ body,
     width: 286px;
   }
 }
+
+@media (max-width: 640px) {
+  .hud-topbar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+  }
+
+  .brand-sub-row {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .brand-sub {
+    font-size: 0.64rem;
+  }
+
+  .controls-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .camera-pills {
+    flex-wrap: wrap;
+  }
+
+  .hud-btn {
+    padding: 5px 8px;
+    font-size: 0.68rem;
+  }
+
+  .hud-top-right {
+    top: auto;
+    right: 8px;
+    left: 8px;
+    bottom: 8px;
+    width: auto;
+    max-width: none;
+    max-height: min(46vh, 360px);
+  }
+
+  .hud-bottom-left {
+    left: 8px;
+    right: 8px;
+    bottom: calc(min(46vh, 360px) + 16px);
+    width: auto;
+    max-width: none;
+    max-height: 28vh;
+  }
+
+  .drawer-body {
+    max-height: calc(28vh - 48px);
+  }
+
+  .hud-top-right .drawer-body {
+    max-height: calc(min(46vh, 360px) - 48px);
+  }
+
+  .confirm-list,
+  .feed-list,
+  .source-list,
+  .gmail-list {
+    max-height: 120px;
+  }
+}
