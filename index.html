@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fahri AI Studio — Virtual Multi-Agent Office Command Center</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Command Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">FA</div>
+      <div>
+        <h1 class="brand-title">FAHRI AI STUDIO — Virtual Agent Office</h1>
+        <p class="brand-sub">Sistem Multi-Agent Pekerjaan Jarak Jauh &bull; CEO: Moh Fahri Ramadhan</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="live-badge">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>6 Divisi Aktif &bull; Operasional</span>
+      </span>
+      <button type="button" id="toggle-sim-btn" class="btn">&#10074;&#10074; Jeda Simulasi</button>
+      <button type="button" id="quick-dispatch-btn" class="btn btn-primary">+ Dispatch Tugas CEO</button>
+      <a class="btn" href="https://fahri-ramadhan23.github.io/porto-baru/" target="_blank" rel="noopener noreferrer">Portofolio Live &#8599;</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 4 Real-Time KPI Summary Cards -->
+    <section class="kpi-grid" aria-label="Ringkasan Kinerja Kantor">
+      <article class="kpi-card" style="--accent: #06b6d4;">
+        <div class="kpi-label">
+          <span>Pengajuan Aktif</span>
+          <span>Wave 1 &ndash; 6</span>
+        </div>
+        <div class="kpi-value" id="kpi-submissions">61</div>
+        <p class="kpi-meta">Media, korporat remote &amp; agensi terverifikasi</p>
+      </article>
+
+      <article class="kpi-card" style="--accent: #8b5cf6;">
+        <div class="kpi-label">
+          <span>Demo &amp; Karya Live</span>
+          <span>Production</span>
+        </div>
+        <div class="kpi-value" id="kpi-demos">13</div>
+        <p class="kpi-meta">12 Demo Web/UI + 1 XLSX + 2 Artikel Teknis</p>
+      </article>
+
+      <article class="kpi-card" style="--accent: #f59e0b;">
+        <div class="kpi-label">
+          <span>Bid Projects.co.id</span>
+          <span>RAMADHAN2005</span>
+        </div>
+        <div class="kpi-value" id="kpi-bids">4 Bid</div>
+        <p class="kpi-meta">Estimasi pipeline aktif Rp 6.700.000</p>
+      </article>
+
+      <article class="kpi-card" style="--accent: #10b981;">
+        <div class="kpi-label">
+          <span>Efisiensi Alur Kerja</span>
+          <span>End-to-End</span>
+        </div>
+        <div class="kpi-value" id="kpi-efficiency">98%</div>
+        <p class="kpi-meta">Zero bounce &amp; verifikasi QA otomatis</p>
+      </article>
+    </section>
+
+    <!-- Main Workspace: Office Floorplan + Inspector + Charts (Left) | Dispatch & Feed (Right) -->
+    <section class="workspace-grid">
+      <div class="main-column">
+        <!-- Modern Interactive Architectural Office Floorplan -->
+        <section class="panel" aria-label="Denah Kantor AI Virtual">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Denah Operasional Kantor AI &mdash; Lantai Utama</h2>
+              <p>Klik ruangan mana saja untuk melihat peran agen berseragam, tugas berjalan, dan serah-terima alur kerja.</p>
+            </div>
+            <div class="flow-status-pill" id="flow-stage-label">Menyiapkan jalur alur kerja...</div>
+          </div>
+
+          <div class="office-stage">
+            <svg class="office-svg" viewBox="0 0 1120 620" role="img" aria-label="Ilustrasi Kantor Virtual Multi-Agent Fahri AI Studio">
+              <defs>
+                <!-- Architectural Slate Tile Pattern -->
+                <pattern id="floorGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148,163,184,0.06)" stroke-width="1" />
+                </pattern>
+
+                <!-- CEO Real Portrait Clip -->
+                <clipPath id="ceoClip">
+                  <circle cx="96" cy="112" r="30" />
+                </clipPath>
+
+                <!-- Room Ambient Gradients -->
+                <linearGradient id="gradCeo" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1e1b18" />
+                  <stop offset="100%" stop-color="#111827" />
+                </linearGradient>
+                <linearGradient id="gradManager" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#161d3b" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </linearGradient>
+                <linearGradient id="gradHunter" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0f2537" />
+                  <stop offset="100%" stop-color="#0d1526" />
+                </linearGradient>
+                <linearGradient id="gradEng" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1f183a" />
+                  <stop offset="100%" stop-color="#0d1526" />
+                </linearGradient>
+                <linearGradient id="gradEdit" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0d2a24" />
+                  <stop offset="100%" stop-color="#0d1526" />
+                </linearGradient>
+                <linearGradient id="gradQa" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#292011" />
+                  <stop offset="100%" stop-color="#0d1526" />
+                </linearGradient>
+
+                <filter id="glowPacket" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Outer Office Slab -->
+              <rect x="14" y="14" width="1092" height="592" rx="20" fill="#0b1220" stroke="#1e293b" stroke-width="2" />
+              <rect x="14" y="14" width="1092" height="592" rx="20" fill="url(#floorGrid)" />
+
+              <!-- Corridor Floor & Architectural Glass Walkway -->
+              <rect x="34" y="242" width="1052" height="48" rx="10" fill="rgba(15, 23, 42, 0.9)" stroke="rgba(148, 163, 184, 0.14)" />
+              <text x="560" y="258" text-anchor="middle" fill="#475569" font-size="10" font-weight="700" letter-spacing="2">KORIDOR DATA &amp; SERAH-TERIMA DOKUMEN MULTI-AGENT</text>
+
+              <!-- Visual Corridor Network Bus -->
+              <path d="M 159 298 L 159 268 L 960 268 L 960 298 M 280 234 L 280 268 M 816 234 L 816 268 M 426 268 L 426 298 M 693 268 L 693 298"
+                fill="none" stroke="rgba(56, 189, 248, 0.25)" stroke-width="2.5" />
+              <path class="corridor-flow-line"
+                d="M 159 298 L 159 268 L 960 268 L 960 298"
+                fill="none" stroke="rgba(56, 189, 248, 0.45)" stroke-width="1.6" />
+
+              <!-- Hidden Directional Motion Tracks (Used by JS getPointAtLength) -->
+              <g id="workflow-tracks" fill="none" stroke="transparent" stroke-width="3">
+                <path id="path-hunter-manager" d="M 159 312 L 159 268 L 816 268 L 816 220" />
+                <path id="path-manager-ceo" d="M 816 220 L 816 268 L 280 268 L 280 220" />
+                <path id="path-ceo-manager" d="M 280 220 L 280 268 L 816 268 L 816 220" />
+                <path id="path-manager-hunter" d="M 816 220 L 816 268 L 159 268 L 159 312" />
+                <path id="path-manager-engineering" d="M 816 220 L 816 268 L 426 268 L 426 312" />
+                <path id="path-manager-editorial" d="M 816 220 L 816 268 L 693 268 L 693 312" />
+                <path id="path-manager-qafinance" d="M 816 220 L 816 268 L 960 268 L 960 312" />
+                <path id="path-hunter-qa" d="M 159 312 L 159 268 L 960 268 L 960 312" />
+                <path id="path-engineering-qa" d="M 426 312 L 426 268 L 960 268 L 960 312" />
+                <path id="path-editorial-qa" d="M 693 312 L 693 268 L 960 268 L 960 312" />
+                <path id="path-qa-ceo" d="M 960 312 L 960 268 L 280 268 L 280 220" />
+              </g>
+
+              <!-- ========================================================= -->
+              <!-- TOP-LEFT SUITE: BOSS / CEO (MOH FAHRI RAMADHAN)            -->
+              <!-- ========================================================= -->
+              <g class="room-group is-selected" data-role="ceo">
+                <rect class="room-pulse-ring" x="31" y="31" width="496" height="206" rx="16" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.2" />
+                <rect class="room-border" x="34" y="34" width="490" height="200" rx="14" fill="url(#gradCeo)" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.6" />
+
+                <!-- Executive Glass Doorway Gap -->
+                <rect x="252" y="231" width="56" height="6" fill="#0b1220" />
+                <line x1="252" y1="234" x2="308" y2="234" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4" />
+
+                <!-- Suite Header -->
+                <rect x="48" y="46" width="215" height="24" rx="6" fill="rgba(245, 158, 11, 0.16)" stroke="rgba(245, 158, 11, 0.4)" />
+                <text x="58" y="62" fill="#fcd34d" font-size="11" font-weight="700" letter-spacing="0.6">RUANG DIREKSI &bull; FOUNDER &amp; CEO</text>
+
+                <!-- CEO Real Portrait Badge -->
+                <circle cx="96" cy="112" r="33" fill="rgba(245, 158, 11, 0.22)" stroke="#f59e0b" stroke-width="2" />
+                <image href="profile.jpg" x="66" y="82" width="60" height="60" clip-path="url(#ceoClip)" preserveAspectRatio="xMidYMid slice" />
+                <rect x="52" y="151" width="88" height="20" rx="5" fill="#1e293b" stroke="rgba(245,158,11,0.35)" />
+                <text x="96" y="164" text-anchor="middle" fill="#fef3c7" font-size="9.5" font-weight="700">FAHRI R. (OWNER)</text>
+
+                <!-- Decorative Plant & Executive Strategy Board -->
+                <g transform="translate(465, 52)">
+                  <rect x="0" y="24" width="18" height="16" rx="3" fill="#78350f" />
+                  <ellipse cx="9" cy="18" rx="13" ry="9" fill="#15803d" />
+                  <ellipse cx="4" cy="13" rx="8" ry="11" fill="#22c55e" opacity="0.85" />
+                  <ellipse cx="14" cy="13" rx="8" ry="10" fill="#16a34a" opacity="0.9" />
+                </g>
+                <rect x="372" y="48" width="84" height="44" rx="6" fill="#0f172a" stroke="#334155" />
+                <text x="380" y="63" fill="#94a3b8" font-size="8.5" font-weight="700">OKR STUDIO</text>
+                <path d="M 380 82 L 395 75 L 412 78 L 430 67 L 448 62" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" />
+
+                <!-- Uniformed CEO Character (Executive Navy Suit + Gold Tie + Glasses) -->
+                <g transform="translate(275, 110)">
+                  <!-- Executive Chair Back -->
+                  <rect x="-26" y="-26" width="52" height="58" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+                  <!-- Navy Suit Shoulders & Torso -->
+                  <path d="M -28 36 C -28 12, -16 4, 0 4 C 16 4, 28 12, 28 36 Z" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.2" />
+                  <!-- Crisp White Shirt V-Collar -->
+                  <polygon points="-8,5 8,5 0,24" fill="#f8fafc" />
+                  <!-- Gold Executive Tie -->
+                  <polygon points="-2.5,8 2.5,8 3.5,25 0,30 -3.5,25" fill="#f59e0b" />
+                  <!-- Pocket Badge -->
+                  <rect x="9" y="18" width="11" height="6" rx="2" fill="#fcd34d" />
+                  <!-- Neck & Head -->
+                  <rect x="-5" y="-5" width="10" height="10" rx="4" fill="#e5b899" />
+                  <circle cx="0" cy="-18" r="16" fill="#ecc3a5" />
+                  <!-- Styled Dark Hair -->
+                  <path d="M -16 -20 C -16 -36, 16 -36, 16 -20 C 14 -26, -10 -28, -16 -20 Z" fill="#111827" />
+                  <!-- Modern Eyeglasses & Smile -->
+                  <rect x="-11" y="-21" width="9" height="6" rx="2" fill="rgba(56,189,248,0.18)" stroke="#0f172a" stroke-width="1.4" />
+                  <rect x="2" y="-21" width="9" height="6" rx="2" fill="rgba(56,189,248,0.18)" stroke="#0f172a" stroke-width="1.4" />
+                  <line x1="-2" y1="-18" x2="2" y2="-18" stroke="#0f172a" stroke-width="1.4" />
+                  <path d="M -4 -10 Q 0 -7 4 -10" fill="none" stroke="#9a5b44" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+
+                <!-- CEO Executive Mahogany Desk + Dual Monitors -->
+                <rect x="172" y="144" width="212" height="30" rx="8" fill="#451a03" stroke="#b45309" stroke-width="1.5" />
+                <rect x="184" y="128" width="42" height="22" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4" />
+                <line x1="190" y1="136" x2="218" y2="136" stroke="#38bdf8" stroke-width="2" />
+                <line x1="190" y1="142" x2="210" y2="142" stroke="#22c55e" stroke-width="2" />
+                <rect x="326" y="128" width="44" height="22" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.4" />
+                <text x="348" y="142" text-anchor="middle" fill="#fcd34d" font-size="8" font-weight="700">APPROVE</text>
+
+                <!-- Live Status Pill -->
+                <rect x="172" y="186" width="334" height="32" rx="8" fill="rgba(15, 23, 42, 0.9)" stroke="rgba(245, 158, 11, 0.35)" />
+                <circle cx="188" cy="202" r="4.5" fill="#f59e0b" />
+                <text id="status-ceo" x="200" y="206" fill="#fef3c7" font-size="11" font-weight="600">Mengawasi strategi, approval kontrak &amp; eksekusi prioritas</text>
+              </g>
+
+              <!-- ========================================================= -->
+              <!-- TOP-RIGHT SUITE: OPERATIONS MANAGER (ARIA)                -->
+              <!-- ========================================================= -->
+              <g class="room-group" data-role="manager">
+                <rect class="room-pulse-ring" x="545" y="31" width="542" height="206" rx="16" fill="none" stroke="#6366f1" stroke-width="2" opacity="0.2" />
+                <rect class="room-border" x="548" y="34" width="538" height="200" rx="14" fill="url(#gradManager)" stroke="#6366f1" stroke-opacity="0.55" stroke-width="1.6" />
+
+                <!-- Doorway Gap -->
+                <rect x="788" y="231" width="56" height="6" fill="#0b1220" />
+                <line x1="788" y1="234" x2="844" y2="234" stroke="#6366f1" stroke-width="2" stroke-dasharray="4 4" />
+
+                <!-- Header -->
+                <rect x="562" y="46" width="232" height="24" rx="6" fill="rgba(99, 102, 241, 0.18)" stroke="rgba(99, 102, 241, 0.45)" />
+                <text x="572" y="62" fill="#c7d2fe" font-size="11" font-weight="700" letter-spacing="0.6">PUSAT KOMANDO &bull; MANAGER OPS</text>
+
+                <!-- Operations Board on Wall -->
+                <rect x="564" y="84" width="128" height="82" rx="8" fill="#0f172a" stroke="#334155" />
+                <text x="574" y="100" fill="#a5b4fc" font-size="9" font-weight="700">DISPATCH QUEUE</text>
+                <rect x="574" y="108" width="106" height="12" rx="3" fill="rgba(6,182,212,0.22)" />
+                <rect x="574" y="125" width="90" height="12" rx="3" fill="rgba(139,92,246,0.25)" />
+                <rect x="574" y="142" width="98" height="12" rx="3" fill="rgba(16,185,129,0.22)" />
+
+                <!-- Indoor Palm Plant -->
+                <g transform="translate(1038, 50)">
+                  <rect x="0" y="26" width="18" height="16" rx="3" fill="#334155" />
+                  <ellipse cx="9" cy="18" rx="14" ry="9" fill="#059669" />
+                  <ellipse cx="5" cy="11" rx="8" ry="12" fill="#10b981" />
+                </g>
+
+                <!-- Uniformed Manager Character (Indigo Blazer + Headset + Lanyard) -->
+                <g transform="translate(816, 108)">
+                  <rect x="-25" y="-26" width="50" height="58" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+                  <!-- Indigo Blazer -->
+                  <path d="M -27 36 C -27 12, -16 4, 0 4 C 16 4, 27 12, 27 36 Z" fill="#4338ca" stroke="#818cf8" stroke-width="1.2" />
+                  <polygon points="-7,5 7,5 0,24" fill="#f1f5f9" />
+                  <!-- Corporate Lanyard -->
+                  <line x1="-6" y1="6" x2="0" y2="26" stroke="#38bdf8" stroke-width="2" />
+                  <line x1="6" y1="6" x2="0" y2="26" stroke="#38bdf8" stroke-width="2" />
+                  <rect x="-4" y="24" width="8" height="9" rx="1.5" fill="#e0f2fe" />
+                  <!-- Head & Sleek Hair -->
+                  <rect x="-4.5" y="-5" width="9" height="10" rx="4" fill="#f0c7ab" />
+                  <circle cx="0" cy="-18" r="15.5" fill="#f5ceb4" />
+                  <path d="M -17 -14 C -18 -36, 18 -36, 17 -14 C 12 -26, -12 -26, -17 -14 Z" fill="#1e293b" />
+                  <!-- Wireless Comms Headset -->
+                  <path d="M -16 -18 C -16 -30, 16 -30, 16 -18" fill="none" stroke="#38bdf8" stroke-width="2.2" />
+                  <circle cx="-16" cy="-18" r="3.5" fill="#38bdf8" />
+                  <path d="M -16 -15 Q -12 -10 -4 -10" fill="none" stroke="#38bdf8" stroke-width="1.5" />
+                  <!-- Eyes & Smile -->
+                  <circle cx="-5.5" cy="-18" r="1.6" fill="#0f172a" />
+                  <circle cx="5.5" cy="-18" r="1.6" fill="#0f172a" />
+                  <path d="M -4 -10 Q 0 -7 4 -10" fill="none" stroke="#9a5b44" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+
+                <!-- Command Desk + Dual Consoles -->
+                <rect x="716" y="142" width="204" height="30" rx="8" fill="#1e293b" stroke="#6366f1" stroke-width="1.5" />
+                <rect x="726" y="126" width="46" height="22" rx="4" fill="#090f1d" stroke="#818cf8" stroke-width="1.4" />
+                <text x="749" y="140" text-anchor="middle" fill="#a5b4fc" font-size="8" font-weight="700">ROUTING</text>
+                <rect x="862" y="126" width="46" height="22" rx="4" fill="#090f1d" stroke="#38bdf8" stroke-width="1.4" />
+                <text x="885" y="140" text-anchor="middle" fill="#7dd3fc" font-size="8" font-weight="700">KPI HUB</text>
+
+                <!-- Manager Nameplate & Live Status Pill -->
+                <rect x="562" y="186" width="508" height="32" rx="8" fill="rgba(15, 23, 42, 0.9)" stroke="rgba(99, 102, 241, 0.35)" />
+                <circle cx="578" cy="202" r="4.5" fill="#818cf8" />
+                <text id="status-manager" x="590" y="206" fill="#e0e7ff" font-size="11" font-weight="600">Aria (Manager Ops) &mdash; Menimbang kelayakan &amp; membagi tugas ke divisi</text>
+              </g>
+
+              <!-- ========================================================= -->
+              <!-- BOTTOM WING: 4 UNIFORMED EXECUTION & SUPPORT DIVISIONS     -->
+              <!-- ========================================================= -->
+
+              <!-- DIVISI 1: JOB HUNTER (RAKA) -->
+              <g class="room-group" data-role="hunter">
+                <rect class="room-pulse-ring" x="31" y="295" width="257" height="294" rx="16" fill="none" stroke="#06b6d4" stroke-width="2" opacity="0.2" />
+                <rect class="room-border" x="34" y="298" width="251" height="288" rx="14" fill="url(#gradHunter)" stroke="#06b6d4" stroke-opacity="0.55" stroke-width="1.6" />
+                <rect x="134" y="295" width="50" height="6" fill="#0b1220" />
+
+                <rect x="46" y="310" width="227" height="24" rx="6" fill="rgba(6, 182, 212, 0.16)" stroke="rgba(6, 182, 212, 0.4)" />
+                <text x="159" y="326" text-anchor="middle" fill="#67e8f9" font-size="10.5" font-weight="700" letter-spacing="0.5">DIVISI 1 &bull; JOB HUNTER AI</text>
+
+                <!-- Raka Character (Cyan Uniform Shirt + Dark Slate Vest + Lanyard) -->
+                <g transform="translate(159, 402)">
+                  <rect x="-24" y="-24" width="48" height="54" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.4" />
+                  <path d="M -26 34 C -26 12, -15 4, 0 4 C 15 4, 26 12, 26 34 Z" fill="#0891b2" />
+                  <!-- Corporate Vest Trim -->
+                  <path d="M -18 34 L -15 7 L -5 7 L 0 23 L 5 7 L 15 7 L 18 34 Z" fill="#0f172a" opacity="0.88" />
+                  <rect x="6" y="18" width="9" height="6" rx="1.5" fill="#67e8f9" />
+                  <rect x="-4.5" y="-5" width="9" height="10" rx="4" fill="#e5b899" />
+                  <circle cx="0" cy="-17" r="15" fill="#ecc3a5" />
+                  <path d="M -15 -19 C -14 -34, 15 -34, 15 -19 C 10 -25, -9 -25, -15 -19 Z" fill="#0f172a" />
+                  <circle cx="-5" cy="-17" r="1.5" fill="#0f172a" />
+                  <circle cx="5" cy="-17" r="1.5" fill="#0f172a" />
+                  <path d="M -4 -9 Q 0 -6 4 -9" fill="none" stroke="#9a5b44" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+
+                <!-- Desk + Radar Monitor -->
+                <rect x="54" y="434" width="210" height="24" rx="7" fill="#1e293b" stroke="#06b6d4" stroke-width="1.4" />
+                <rect x="64" y="416" width="44" height="24" rx="4" fill="#090f1d" stroke="#22d3ee" stroke-width="1.3" />
+                <text x="86" y="431" text-anchor="middle" fill="#67e8f9" font-size="8" font-weight="700">RADAR</text>
+                <rect x="208" y="416" width="46" height="24" rx="4" fill="#090f1d" stroke="#38bdf8" stroke-width="1.3" />
+                <text x="231" y="431" text-anchor="middle" fill="#bae6fd" font-size="8" font-weight="700">INBOX</text>
+
+                <text x="159" y="482" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Raka &mdash; Job Scout</text>
+                <text x="159" y="499" text-anchor="middle" fill="#94a3b8" font-size="10.5">Cari Proyek, Email &amp; Bid Portal</text>
+
+                <rect x="46" y="514" width="227" height="58" rx="8" fill="rgba(15, 23, 42, 0.9)" stroke="rgba(6, 182, 212, 0.35)" />
+                <text id="status-hunter" x="56" y="534" fill="#cffafe" font-size="10.5" font-weight="600">Memantau Projects.co.id &amp; Email</text>
+                <text x="56" y="554" fill="#67e8f9" font-size="9.5" font-family="monospace">Wave 6 &bull; 61 aplikasi aktif</text>
+              </g>
+
+              <!-- DIVISI 2: ENGINEERING & PROTOTYPE LAB (DIMAS) -->
+              <g class="room-group" data-role="engineering">
+                <rect class="room-pulse-ring" x="298" y="295" width="257" height="294" rx="16" fill="none" stroke="#8b5cf6" stroke-width="2" opacity="0.2" />
+                <rect class="room-border" x="301" y="298" width="251" height="288" rx="14" fill="url(#gradEng)" stroke="#8b5cf6" stroke-opacity="0.55" stroke-width="1.6" />
+                <rect x="401" y="295" width="50" height="6" fill="#0b1220" />
+
+                <rect x="313" y="310" width="227" height="24" rx="6" fill="rgba(139, 92, 246, 0.18)" stroke="rgba(139, 92, 246, 0.42)" />
+                <text x="426" y="326" text-anchor="middle" fill="#ddd6fe" font-size="10.5" font-weight="700" letter-spacing="0.5">DIVISI 2 &bull; ENGINEERING LAB</text>
+
+                <!-- Dimas Character (Violet Tech Polo + Dev Jacket + Glasses + Badge) -->
+                <g transform="translate(426, 402)">
+                  <rect x="-24" y="-24" width="48" height="54" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.4" />
+                  <path d="M -26 34 C -26 12, -15 4, 0 4 C 15 4, 26 12, 26 34 Z" fill="#6d28d9" />
+                  <polygon points="-6,5 6,5 0,20" fill="#ddd6fe" opacity="0.9" />
+                  <rect x="7" y="18" width="9" height="6" rx="1.5" fill="#c4b5fd" />
+                  <rect x="-4.5" y="-5" width="9" height="10" rx="4" fill="#e5b899" />
+                  <circle cx="0" cy="-17" r="15" fill="#ecc3a5" />
+                  <path d="M -15 -19 C -15 -34, 15 -34, 15 -19 C 9 -26, -7 -27, -15 -19 Z" fill="#1e1b4b" />
+                  <rect x="-10" y="-20" width="8.5" height="5.5" rx="1.8" fill="rgba(139,92,246,0.2)" stroke="#0f172a" stroke-width="1.3" />
+                  <rect x="1.5" y="-20" width="8.5" height="5.5" rx="1.8" fill="rgba(139,92,246,0.2)" stroke="#0f172a" stroke-width="1.3" />
+                  <line x1="-1.5" y1="-17.5" x2="1.5" y2="-17.5" stroke="#0f172a" stroke-width="1.3" />
+                  <path d="M -4 -9 Q 0 -6 4 -9" fill="none" stroke="#9a5b44" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+
+                <!-- Desk + Coding Monitors -->
+                <rect x="321" y="434" width="210" height="24" rx="7" fill="#1e293b" stroke="#8b5cf6" stroke-width="1.4" />
+                <rect x="331" y="416" width="46" height="24" rx="4" fill="#090f1d" stroke="#a78bfa" stroke-width="1.3" />
+                <text x="354" y="431" text-anchor="middle" fill="#ddd6fe" font-size="8" font-weight="700">&lt;/CODE&gt;</text>
+                <rect x="475" y="416" width="46" height="24" rx="4" fill="#090f1d" stroke="#c084fc" stroke-width="1.3" />
+                <text x="498" y="431" text-anchor="middle" fill="#e9d5ff" font-size="8" font-weight="700">DEPLOY</text>
+
+                <text x="426" y="482" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Dimas &mdash; Builder AI</text>
+                <text x="426" y="499" text-anchor="middle" fill="#94a3b8" font-size="10.5">Web App, Demo HTML &amp; GitHub Pages</text>
+
+                <rect x="313" y="514" width="227" height="58" rx="8" fill="rgba(15, 23, 42, 0.9)" stroke="rgba(139, 92, 246, 0.35)" />
+                <text id="status-engineering" x="323" y="534" fill="#ede9fe" font-size="10.5" font-weight="600">Merakit UI &amp; prototipe interaktif</text>
+                <text x="323" y="554" fill="#c4b5fd" font-size="9.5" font-family="monospace">13 demo &amp; paket karya siap demo</text>
+              </g>
+
+              <!-- DIVISI 3: EDITORIAL & TECHNICAL DOCS (NADIA) -->
+              <g class="room-group" data-role="editorial">
+                <rect class="room-pulse-ring" x="565" y="295" width="257" height="294" rx="16" fill="none" stroke="#10b981" stroke-width="2" opacity="0.2" />
+                <rect class="room-border" x="568" y="298" width="251" height="288" rx="14" fill="url(#gradEdit)" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.6" />
+                <rect x="668" y="295" width="50" height="6" fill="#0b1220" />
+
+                <rect x="580" y="310" width="227" height="24" rx="6" fill="rgba(16, 185, 129, 0.16)" stroke="rgba(16, 185, 129, 0.42)" />
+                <text x="693" y="326" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700" letter-spacing="0.5">DIVISI 3 &bull; EDITORIAL &amp; DOCS</text>
+
+                <!-- Nadia Character (Emerald Tailored Blazer + White Blouse + Badge) -->
+                <g transform="translate(693, 402)">
+                  <rect x="-24" y="-24" width="48" height="54" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.4" />
+                  <path d="M -26 34 C -26 12, -15 4, 0 4 C 15 4, 26 12, 26 34 Z" fill="#059669" />
+                  <polygon points="-7,5 7,5 0,24" fill="#f8fafc" />
+                  <rect x="7" y="18" width="9" height="6" rx="1.5" fill="#6ee7b7" />
+                  <rect x="-4.5" y="-5" width="9" height="10" rx="4" fill="#f0c7ab" />
+                  <circle cx="0" cy="-17" r="15" fill="#f5ceb4" />
+                  <!-- Sleek Bob Hair Style -->
+                  <path d="M -16 -12 C -17 -35, 17 -35, 16 -12 C 13 -24, -13 -24, -16 -12 Z" fill="#1f2937" />
+                  <circle cx="-5" cy="-17" r="1.5" fill="#0f172a" />
+                  <circle cx="5" cy="-17" r="1.5" fill="#0f172a" />
+                  <path d="M -4 -9 Q 0 -6 4 -9" fill="none" stroke="#9a5b44" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+
+                <!-- Desk + Editorial Monitors -->
+                <rect x="588" y="434" width="210" height="24" rx="7" fill="#1e293b" stroke="#10b981" stroke-width="1.4" />
+                <rect x="598" y="416" width="46" height="24" rx="4" fill="#090f1d" stroke="#34d399" stroke-width="1.3" />
+                <text x="621" y="431" text-anchor="middle" fill="#6ee7b7" font-size="8" font-weight="700">DOCS</text>
+                <rect x="742" y="416" width="46" height="24" rx="4" fill="#090f1d" stroke="#6ee7b7" stroke-width="1.3" />
+                <text x="765" y="431" text-anchor="middle" fill="#a7f3d0" font-size="8" font-weight="700">PITCH</text>
+
+                <text x="693" y="482" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Nadia &mdash; Content Lead</text>
+                <text x="693" y="499" text-anchor="middle" fill="#94a3b8" font-size="10.5">Artikel Media, SRS &amp; Proposal</text>
+
+                <rect x="580" y="514" width="227" height="58" rx="8" fill="rgba(15, 23, 42, 0.9)" stroke="rgba(16, 185, 129, 0.35)" />
+                <text id="status-editorial" x="590" y="534" fill="#d1fae5" font-size="10.5" font-weight="600">Menyusun pitch media &amp; SRS teknis</text>
+                <text x="590" y="554" fill="#6ee7b7" font-size="9.5" font-family="monospace">19 berkas &amp; 2 artikel teknis siap</text>
+              </g>
+
+              <!-- DIVISI 4: QA & FINANCE LEAD (BIMA) -->
+              <g class="room-group" data-role="qafinance">
+                <rect class="room-pulse-ring" x="832" y="295" width="257" height="294" rx="16" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.2" />
+                <rect class="room-border" x="835" y="298" width="251" height="288" rx="14" fill="url(#gradQa)" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.6" />
+                <rect x="935" y="295" width="50" height="6" fill="#0b1220" />
+
+                <rect x="847" y="310" width="227" height="24" rx="6" fill="rgba(245, 158, 11, 0.16)" stroke="rgba(245, 158, 11, 0.42)" />
+                <text x="960" y="326" text-anchor="middle" fill="#fcd34d" font-size="10.5" font-weight="700" letter-spacing="0.5">DIVISI 4 &bull; QA &amp; FINANCE</text>
+
+                <!-- Bima Character (Crisp White Shirt + Amber Executive Vest + Badge) -->
+                <g transform="translate(960, 402)">
+                  <rect x="-24" y="-24" width="48" height="54" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.4" />
+                  <path d="M -26 34 C -26 12, -15 4, 0 4 C 15 4, 26 12, 26 34 Z" fill="#e2e8f0" />
+                  <path d="M -18 34 L -15 6 L -5 6 L 0 23 L 5 6 L 15 6 L 18 34 Z" fill="#b45309" />
+                  <rect x="6" y="18" width="9" height="6" rx="1.5" fill="#fde68a" />
+                  <rect x="-4.5" y="-5" width="9" height="10" rx="4" fill="#e5b899" />
+                  <circle cx="0" cy="-17" r="15" fill="#ecc3a5" />
+                  <path d="M -15 -19 C -14 -34, 15 -34, 15 -19 C 8 -26, -8 -26, -15 -19 Z" fill="#1e293b" />
+                  <circle cx="-5" cy="-17" r="1.5" fill="#0f172a" />
+                  <circle cx="5" cy="-17" r="1.5" fill="#0f172a" />
+                  <path d="M -4 -9 Q 0 -6 4 -9" fill="none" stroke="#9a5b44" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+
+                <!-- Desk + QA Checklist & Ledger -->
+                <rect x="855" y="434" width="210" height="24" rx="7" fill="#1e293b" stroke="#f59e0b" stroke-width="1.4" />
+                <rect x="865" y="416" width="46" height="24" rx="4" fill="#090f1d" stroke="#fbbf24" stroke-width="1.3" />
+                <text x="888" y="431" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="700">QA &#10003;</text>
+                <rect x="1009" y="416" width="46" height="24" rx="4" fill="#090f1d" stroke="#22c55e" stroke-width="1.3" />
+                <text x="1032" y="431" text-anchor="middle" fill="#86efac" font-size="8" font-weight="700">CAIR Rp</text>
+
+                <text x="960" y="482" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Bima &mdash; QA &amp; Billing</text>
+                <text x="960" y="499" text-anchor="middle" fill="#94a3b8" font-size="10.5">Uji Mutu, Verifikasi &amp; Invoicing</text>
+
+                <rect x="847" y="514" width="227" height="58" rx="8" fill="rgba(15, 23, 42, 0.9)" stroke="rgba(245, 158, 11, 0.35)" />
+                <text id="status-qafinance" x="857" y="534" fill="#fef3c7" font-size="10.5" font-weight="600">Audit QC XLSX &amp; pantau pencairan</text>
+                <text x="857" y="554" fill="#fcd34d" font-size="9.5" font-family="monospace">0% error &bull; Siap terbit invoice</text>
+              </g>
+
+              <!-- Active Workflow Highlight Overlay + Animated Packet Token -->
+              <path id="active-route-trail" d="" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" opacity="0" />
+              <g id="flow-packet" opacity="0" filter="url(#glowPacket)">
+                <circle id="packet-glow" cx="0" cy="0" r="13" fill="rgba(56, 189, 248, 0.25)" />
+                <circle id="packet-core" cx="0" cy="0" r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="2" />
+                <g transform="translate(14, -22)">
+                  <rect id="packet-pill-bg" x="0" y="0" width="136" height="22" rx="11" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+                  <text id="packet-pill-text" x="10" y="14.5" fill="#f8fafc" font-size="10" font-weight="700">Paket Tugas</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Clicked Room / Division Inspector -->
+        <section class="panel" id="inspector-card" aria-label="Inspektur Divisi Kantor">
+          <div class="inspector-body">
+            <div class="inspector-top">
+              <div class="inspector-identity">
+                <div class="inspector-badge" id="insp-badge" style="background: #f59e0b;">CEO</div>
+                <div>
+                  <h3 class="inspector-name" id="insp-name">Moh Fahri Ramadhan</h3>
+                  <p class="inspector-role" id="insp-role">Founder &amp; CEO &bull; Ruang Direksi</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary" id="insp-dispatch-btn">Tugaskan Divisi Ini</button>
+            </div>
+
+            <div class="inspector-grid">
+              <div class="inspector-box">
+                <span>Status Saat Ini</span>
+                <strong id="insp-status">Aktif Mengarahkan Strategi</strong>
+              </div>
+              <div class="inspector-box">
+                <span>Alur Serah Terima</span>
+                <strong id="insp-handoff">Manager Aria &harr; CEO &rarr; Divisi Target</strong>
+              </div>
+              <div class="inspector-box">
+                <span>Output Terverifikasi</span>
+                <p id="insp-metrics">61 pengajuan aktif, 13 demo live, 4 bid Projects.co.id</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dual Pure-SVG Analytical Charts -->
+        <section class="charts-grid" aria-label="Grafik Analitik Kinerja">
+          <article class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Tren Output Mingguan</h2>
+                <p>Total proposal, demo, dan pengiriman lolos QA per hari</p>
+              </div>
+            </div>
+            <div class="chart-body">
+              <svg id="weekly-chart-svg" class="chart-svg" viewBox="0 0 460 210" role="img" aria-label="Grafik Tren Output Mingguan"></svg>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Produktivitas per Divisi</h2>
+                <p>Kontribusi unit kerja yang selesai diproses sistem</p>
+              </div>
+            </div>
+            <div class="chart-body">
+              <svg id="division-chart-svg" class="chart-svg" viewBox="0 0 460 210" role="img" aria-label="Grafik Produktivitas per Divisi"></svg>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <!-- Right Command Sidebar: CEO Dispatcher & Live Activity Feed -->
+      <aside class="sidebar-column">
+        <section class="panel" aria-label="Pusat Perintah CEO">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Perintah Langsung CEO</h2>
+              <p>Kirim instruksi dari Boss &rarr; Manager &rarr; Divisi</p>
+            </div>
+          </div>
+          <form class="form-body" id="dispatch-form">
+            <div class="field-row">
+              <div class="field">
+                <label for="dispatch-target">Divisi Tujuan</label>
+                <select id="dispatch-target" name="target">
+                  <option value="engineering">Engineering Lab (Dimas)</option>
+                  <option value="editorial">Editorial &amp; Docs (Nadia)</option>
+                  <option value="hunter">Job Hunter AI (Raka)</option>
+                  <option value="qafinance">QA &amp; Finance (Bima)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dispatch-priority">Prioritas</label>
+                <select id="dispatch-priority" name="priority">
+                  <option value="Tinggi">Tinggi</option>
+                  <option value="Normal">Normal</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="dispatch-title">Instruksi / Nama Proyek</label>
+              <input id="dispatch-title" name="title" type="text" maxlength="70" required
+                placeholder="Contoh: Bangun Demo Aplikasi Web Rp750rb"
+                value="Rilis Fitur Baru &amp; Uji QA Live" />
+            </div>
+
+            <div class="preset-row" aria-label="Template Instruksi Cepat">
+              <button type="button" class="preset-chip" data-target="engineering" data-title="Deploy Web App Demo + Repo GitHub">Web Demo + GitHub</button>
+              <button type="button" class="preset-chip" data-target="hunter" data-title="Scan Proyek Web &amp; Bid Rp1,5 Jt">Scan Proyek Baru</button>
+              <button type="button" class="preset-chip" data-target="editorial" data-title="Susun Proposal &amp; Artikel Teknis">Artikel &amp; Proposal</button>
+              <button type="button" class="preset-chip" data-target="qafinance" data-title="Verifikasi QC XLSX &amp; Siapkan Invoice">Audit QA &amp; Cair</button>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kirim Perintah CEO &rarr;</button>
+          </form>
+        </section>
+
+        <section class="panel" aria-label="Log Aktivitas Kantor Langsung">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Log Aktivitas Kantor</h2>
+              <p>Alur koordinasi antardivisi secara real-time</p>
+            </div>
+          </div>
+          <ul class="feed-list" id="activity-feed"></ul>
+        </section>
+      </aside>
+    </section>
+
+    <footer class="footer-note">
+      <span>Arsitektur Multi-Agent: <strong>Boss/CEO &rarr; Manager Ops &rarr; 4 Divisi Spesialis</strong> (Pure HTML5 + SVG + Vanilla JS, zero CDN dependency)</span>
+      <span>GitHub Profile: <a href="https://github.com/fahri-ramadhan23" target="_blank" rel="noopener noreferrer">@fahri-ramadhan23</a> &bull; <a href="https://fahri-ramadhan23.github.io/porto-baru/" target="_blank" rel="noopener noreferrer">Portofolio Utama</a></span>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
