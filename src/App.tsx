@@ -5,8 +5,10 @@ import {
   ChevronDown,
   ChevronUp,
   Database,
+  Mail,
   Pause,
   Play,
+  RefreshCw,
   Send,
   UserCheck,
 } from 'lucide-react';
@@ -16,6 +18,8 @@ import {
   CAMERA_PRESETS,
   CameraPresetId,
   DivisionStat,
+  FAST_PAY_SOURCES,
+  FastPaySource,
   FeedEntry,
   INITIAL_DIVISION_STATS,
   INITIAL_FEED,
@@ -32,6 +36,15 @@ import { BrandLogo } from './components/BrandLogo';
 import { OfficeScene } from './scene/OfficeScene';
 
 const STORAGE_KEY = 'fahri_agent_office_state_v1';
+const GMAIL_URL_KEY = 'fahri_agent_office_gmail_url_v1';
+
+type GmailThread = {
+  id: string;
+  subject: string;
+  from: string;
+  date: string;
+  snippet: string;
+};
 
 function formatClock(): string {
   const d = new Date();
@@ -61,6 +74,11 @@ export function App() {
   const [divisionStats, setDivisionStats] = useState<DivisionStat[]>(INITIAL_DIVISION_STATS);
   const [tasks, setTasks] = useState<OfficeTask[]>([]);
   const [feed, setFeed] = useState<FeedEntry[]>(INITIAL_FEED);
+  const [gmailUrl, setGmailUrl] = useState('');
+  const [gmailInput, setGmailInput] = useState('');
+  const [gmailThreads, setGmailThreads] = useState<GmailThread[]>([]);
+  const [gmailStatus, setGmailStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
+  const [gmailSyncedAt, setGmailSyncedAt] = useState('');
 
   const [targetDiv, setTargetDiv] = useState<AgentId>('engineering');
   const [priority, setPriority] = useState<'Tinggi' | 'Normal'>('Tinggi');
@@ -130,6 +148,74 @@ export function App() {
       ...prev.slice(0, 14),
     ]);
   }, []);
+
+  const syncGmail = useCallback(async (url: string) => {
+    if (!url) return;
+    setGmailStatus('loading');
+    const callbackName = `__fahriGmailCb${Date.now()}`;
+    await new Promise<void>((resolve) => {
+      const w = window as unknown as Record<string, unknown>;
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        delete w[callbackName];
+        script.remove();
+        window.clearTimeout(timer);
+        resolve();
+      };
+      const timer = window.setTimeout(() => {
+        setGmailStatus('error');
+        finish();
+      }, 12000);
+      w[callbackName] = (payload: { threads?: GmailThread[]; syncedAt?: string }) => {
+        setGmailThreads((payload.threads || []).slice(0, 8));
+        setGmailSyncedAt(payload.syncedAt || formatClock());
+        setGmailStatus('ok');
+        finish();
+      };
+      const script = document.createElement('script');
+      const separator = url.includes('?') ? '&' : '?';
+      script.src = `${url}${separator}callback=${callbackName}`;
+      script.onerror = () => {
+        setGmailStatus('error');
+        finish();
+      };
+      document.body.appendChild(script);
+    });
+  }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(GMAIL_URL_KEY) || '';
+      setGmailUrl(saved);
+      setGmailInput(saved);
+      if (saved) void syncGmail(saved);
+    } catch {
+      // Gmail bridge stays manual when storage is unavailable.
+    }
+  }, [syncGmail]);
+
+  useEffect(() => {
+    if (!gmailUrl) return;
+    const id = window.setInterval(() => void syncGmail(gmailUrl), 60000);
+    return () => window.clearInterval(id);
+  }, [gmailUrl, syncGmail]);
+
+  const saveGmailUrl = () => {
+    const clean = gmailInput.trim();
+    setGmailUrl(clean);
+    try {
+      window.localStorage.setItem(GMAIL_URL_KEY, clean);
+    } catch {
+      // Keep in-memory only.
+    }
+    if (clean) void syncGmail(clean);
+    else {
+      setGmailThreads([]);
+      setGmailStatus('idle');
+    }
+  };
 
   const runHops = useCallback(
     async (hops: WorkflowHop[], onFinished?: () => void) => {
@@ -390,27 +476,24 @@ export function App() {
     }
   };
 
-  const handleDispatchSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    const cleanTitle = taskTitle.trim() || 'Instruksi Prioritas CEO';
-
+  const submitTask = async (
+    title: string,
+    divisionKey: AgentId,
+    taskPriority: 'Tinggi' | 'Normal',
+    source: string,
+    valueLabel: string
+  ) => {
     if (sourceMode === 'sqlite') {
       try {
         const res = await fetch('/api/tasks', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: cleanTitle,
-            divisionKey: targetDiv,
-            priority,
-            source: 'Perintah CEO',
-            valueLabel: 'Internal Studio',
-          }),
+          body: JSON.stringify({ title, divisionKey, priority: taskPriority, source, valueLabel }),
         });
         if (res.ok) {
           const data = (await res.json()) as { state: OfficeStatePayload };
           applyServerState(data.state);
-          triggerTaskExecutionFlow(targetDiv, cleanTitle, 'Internal Studio', false);
+          triggerTaskExecutionFlow(divisionKey, title, valueLabel, false);
           return;
         }
       } catch {
@@ -421,11 +504,11 @@ export function App() {
     const createdTask: OfficeTask = {
       id: Date.now(),
       code: `CEO-${String(Date.now()).slice(-4)}`,
-      title: cleanTitle,
-      source: 'Perintah CEO',
-      valueLabel: 'Internal Studio',
-      divisionKey: targetDiv,
-      priority,
+      title,
+      source,
+      valueLabel,
+      divisionKey,
+      priority: taskPriority,
       status: 'in_progress',
       createdAt: formatClock(),
       updatedAt: formatClock(),
@@ -434,7 +517,7 @@ export function App() {
     const nextDemos = demosCount + 1;
     const nextWeekly = weeklyData.map((p, i) => (i === weeklyData.length - 1 ? { ...p, value: p.value + 1 } : p));
     const nextDivStats = divisionStats.map((d) =>
-      d.key === targetDiv ? { ...d, count: d.count + 1 } : d
+      d.key === divisionKey ? { ...d, count: d.count + 1 } : d
     );
     const nextFeed = [
       {
@@ -442,7 +525,7 @@ export function App() {
         tag: 'CEO',
         accentHex: '#b45309',
         time: formatClock(),
-        text: `Boss Fahri menugaskan "${cleanTitle}" ke divisi ${targetDiv.toUpperCase()}.`,
+        text: `Boss Fahri menugaskan "${title}" ke divisi ${divisionKey.toUpperCase()}.`,
       },
       ...feed.slice(0, 14),
     ];
@@ -452,7 +535,6 @@ export function App() {
     setWeeklyData(nextWeekly);
     setDivisionStats(nextDivStats);
     setFeed(nextFeed);
-
     persistSnapshotState({
       submissions: submissionsCount,
       demos: nextDemos,
@@ -462,8 +544,25 @@ export function App() {
       tasks: nextTasks,
       feed: nextFeed,
     });
+    triggerTaskExecutionFlow(divisionKey, title, valueLabel, false);
+  };
 
-    triggerTaskExecutionFlow(targetDiv, cleanTitle, 'Internal Studio', false);
+  const handleDispatchSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    await submitTask(
+      taskTitle.trim() || 'Instruksi Prioritas CEO',
+      targetDiv,
+      priority,
+      'Perintah CEO',
+      'Internal Studio'
+    );
+  };
+
+  const handleSourceApprove = async (source: FastPaySource) => {
+    setTaskTitle(`Ajukan ke ${source.name}`);
+    setTargetDiv('hunter');
+    setPriority('Tinggi');
+    await submitTask(`Ajukan ke ${source.name}`, 'hunter', 'Tinggi', source.url, source.payout);
   };
 
   const selectedAgent = AGENTS[selectedAgentId];
@@ -669,6 +768,85 @@ export function App() {
                   ))}
                 </div>
               )}
+            </div>
+
+            <div className="gmail-section">
+              <div className="feed-title">
+                <span><Mail size={12} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />Notifikasi Gmail</span>
+                <span>{gmailThreads.length} balasan</span>
+              </div>
+              <div className="gmail-link-row">
+                <input
+                  className="gmail-url-input"
+                  type="url"
+                  placeholder="Tempel Web App URL Apps Script Gmail"
+                  value={gmailInput}
+                  onChange={(e) => setGmailInput(e.target.value)}
+                />
+                <button type="button" className="preset-btn" onClick={saveGmailUrl}>Simpan</button>
+              </div>
+              <div className="gmail-actions">
+                <button type="button" className="preset-btn" onClick={() => void syncGmail(gmailUrl)} disabled={!gmailUrl || gmailStatus === 'loading'}>
+                  <RefreshCw size={11} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} />
+                  Cek Sekarang
+                </button>
+                <a className="preset-btn" href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener noreferrer">
+                  Buka Gmail (ACC manual)
+                </a>
+              </div>
+              <p className="gmail-status">
+                {gmailStatus === 'ok' && `Sinkron ${gmailSyncedAt} • otomatis tiap 1 menit`}
+                {gmailStatus === 'loading' && 'Mengambil balasan Gmail...'}
+                {gmailStatus === 'error' && 'Gagal sinkron. Periksa URL Apps Script/akses "Anyone".'}
+                {gmailStatus === 'idle' && 'Belum ada jembatan Gmail. Pasang Apps Script, lalu tempel URL-nya di atas.'}
+              </p>
+              {gmailThreads.length > 0 && (
+                <ul className="gmail-list">
+                  {gmailThreads.map((thread) => (
+                    <li key={thread.id} className="gmail-item">
+                      <a
+                        href={`https://mail.google.com/mail/u/0/#search/${encodeURIComponent(thread.subject)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <strong>{thread.subject}</strong>
+                      </a>
+                      <span>{thread.from} • {thread.date}</span>
+                      <span className="gmail-snippet">{thread.snippet}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="source-section">
+              <div className="feed-title">
+                <span>Sumber Remote Cepat Bayar</span>
+                <span>{FAST_PAY_SOURCES.length} terverifikasi</span>
+              </div>
+              <div className="source-list">
+                {FAST_PAY_SOURCES.map((source) => (
+                  <div key={source.id} className="source-card">
+                    <strong>{source.name}</strong>
+                    <span className="source-category">{source.category}</span>
+                    <span>{source.payout}</span>
+                    <span>{source.payment}</span>
+                    <span className="source-note">{source.note}</span>
+                    <div className="source-actions">
+                      <a className="preset-btn" href={source.url} target="_blank" rel="noopener noreferrer">
+                        Buka &amp; Ajukan
+                      </a>
+                      <button
+                        type="button"
+                        className="preset-btn"
+                        onClick={() => void handleSourceApprove(source)}
+                      >
+                        ACC &amp; Catat
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <form className="ceo-form" onSubmit={(e) => void handleDispatchSubmit(e)}>

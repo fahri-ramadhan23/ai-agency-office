@@ -389,3 +389,79 @@ export const INITIAL_FEED: FeedEntry[] = [
     text: '13 demo/karya produksi aktif di portofolio @fahri-ramadhan23.',
   },
 ];
+
+export interface FastPaySource {
+  id: string;
+  name: string;
+  category: string;
+  payout: string;
+  payment: string;
+  url: string;
+  note: string;
+}
+
+export const FAST_PAY_SOURCES: FastPaySource[] = [
+  {
+    id: 'src-contra',
+    name: 'Contra',
+    category: 'Web, desain, writing, konsultasi',
+    payout: 'Faster payout: PayPal/Payoneer ~30 menit, bank 0-3 hari kerja',
+    payment: '0% komisi; bank lokal Indonesia $1,25 + FX 1%',
+    url: 'https://contra.com/sign-up',
+    note: 'Terverifikasi dari halaman Pricing & Payments resmi Contra (Nov 2026).',
+  },
+  {
+    id: 'src-sribu',
+    name: 'Sribu',
+    category: '200+ jasa: desain, web, tulis, terjemah, marketing',
+    payout: 'Escrow: dana klien ditahan sampai proyek selesai, lalu cair',
+    payment: 'IDR, minimal jasa Rp99.000',
+    url: 'https://www.sribu.com/id',
+    note: 'Terverifikasi dari situs resmi Sribu (sistem escrow & jaminan uang kembali).',
+  },
+  {
+    id: 'src-fastwork',
+    name: 'Fastwork Indonesia',
+    category: 'AI, data entry, penulisan, web, QA, video',
+    payout: 'Jaminan Fastwork: pembayaran klien dilindungi sampai hasil disetujui',
+    payment: 'IDR, aplikasi Android/iOS tersedia',
+    url: 'https://www.fastwork.id/start-selling',
+    note: 'Terverifikasi dari situs resmi Fastwork.id (escrow + 150 ribu proyek selesai).',
+  },
+  {
+    id: 'src-upwork',
+    name: 'Upwork',
+    category: 'Semua bidang, kontrak tetap & per jam',
+    payout: 'Fixed-price cair 5 hari setelah milestone disetujui; hourly 10 hari',
+    payment: 'Direct to Wallet Indonesia, PayPal, Payoneer',
+    url: 'https://www.upwork.com/freelance-jobs/',
+    note: 'Terverifikasi dari Upwork Help "How to get paid on Upwork" (Update 31 Okt 2026).',
+  },
+  {
+    id: 'src-prolific',
+    name: 'Prolific',
+    category: 'Survei & riset berbayar (participant)',
+    payout: 'Setelah 4x cash-out, bisa cair tiap 24 jam; approval maks. 22 hari',
+    payment: 'PayPal/Hyperwallet, minimum £6 / $6',
+    url: 'https://www.prolific.com/',
+    note: 'Waktu cair mengikuti kebijakan resmi Prolific per Nov 2026; bukan proyek freelance.',
+  },
+  {
+    id: 'src-kled',
+    name: 'Kled AI — Writing in Your Own Language',
+    category: 'Tulisan bahasa ibu / konten AI training',
+    payout: '$1,30 per tulisan yang diterima; dibayar di aplikasi',
+    payment: 'PayPal, Venmo, atau dompet Solana',
+    url: 'https://kled.ai/app',
+    note: 'Lowongan Oct 2026 via Himalayas/Remoshift; wajib iPhone iOS 18.6+, cek syarat di aplikasi.',
+  },
+  {
+    id: 'src-slasify',
+    name: 'Slasify Talent Pool (via MediaBistro)',
+    category: 'AI-assisted content writer, paid per article',
+    payout: 'USD 50 per artikel lengkap; USD 20 untuk proofreading',
+    payment: 'Kontrak freelance, 4-6 artikel/bulan',
+    url: 'https://www.mediabistro.com/jobs/3543732999-english-content-writer-ai-assisted-talent-pool',
+    note: 'Lowongan Nov 2026; mensyaratkan akun Claude berbayar sendiri & NDA.',
+  },
+];

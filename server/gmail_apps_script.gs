@@ -8,7 +8,7 @@
  *    - Who has access: Anyone
  * 4. Salin Web app URL dan tempel ke kolom "Link Apps Script Gmail" di FAHRI AGENT OFFICE.
  */
-function doGet() {
+function doGet(e) {
   var query =
     '("Pikiran Rakyat" OR "Koran Jakarta" OR "Project Arek" OR Projects.co.id OR PerspektifSpace OR honor OR invoice OR diterima) newer_than:14d';
   var threads = GmailApp.search(query, 0, 10);
@@ -33,7 +33,12 @@ function doGet() {
     threads: items,
   };
 
-  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(
-    ContentService.MimeType.JSON
-  );
+  var json = JSON.stringify(payload);
+  var callback = e && e.parameter && e.parameter.callback ? e.parameter.callback : '';
+  if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(callback)) {
+    return ContentService.createTextOutput(callback + '(' + json + ')').setMimeType(
+      ContentService.MimeType.JAVASCRIPT
+    );
+  }
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }

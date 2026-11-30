@@ -27,6 +27,16 @@ Lalu buka `http://127.0.0.1:4177`.
 3. Browser otomatis membuka `http://127.0.0.1:4177` — di situlah kantor 3D, antrean CEO, grafik, dan log aktivitas dipantau.
 4. Menutup jendela **Fahri Agent Office Server** akan menghentikan kantor; buka lagi `.bat` itu untuk menyalakannya kembali.
 
+## Membuka & Memantau Lewat HP
+Halaman statis `/ai-office/` pada repo GitHub Pages `porto-baru` sudah diperbarui dari `dist/`. Buka alamat itu di browser HP (bookmark sekali saja). Mode HP memakai `live-state.json`, jadi perubahan dibaca dari snapshot terbaru. Untuk data live dari SQLite, tetap pakai laptop + `BUKA_KANTOR.bat`.
+
+## Notifikasi Balasan Gmail
+1. Buka `https://script.google.com` dengan akun `fahriramaramadhan@gmail.com`.
+2. Buat project baru, tempel seluruh isi `server/gmail_apps_script.gs`, simpan.
+3. Deploy → New deployment → Web app: Execute as **Me**, Who has access **Anyone**, lalu salin Web app URL.
+4. Di panel kanan kantor, tempel URL itu ke kolom **Notifikasi Gmail**, klik **Simpan**, lalu **Cek Sekarang**.
+5. Tombol **Buka Gmail (ACC manual)** dipakai bila ada CAPTCHA/konfirmasi login; agen otomatis tidak dapat melewati verifikasi tersebut.
+
 Catatan: GitHub hanya menyimpan kode mentah (backup/sinkron). Data SQLite (`data/fahri_office.db`) sengaja tidak di-upload demi kerahasiaan, sehingga akan dibuat ulang otomatis dengan data awal jika menjalankan di laptop/clone baru.
 
 ## Sinkronisasi ke GitHub
