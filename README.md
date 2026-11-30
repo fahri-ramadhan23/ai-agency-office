@@ -31,8 +31,8 @@ Lalu buka `http://127.0.0.1:4177`.
 Halaman statis `/ai-office/` pada repo GitHub Pages `porto-baru` sudah diperbarui dari `dist/`. Buka alamat itu di browser HP (bookmark sekali saja). Mode HP memakai `live-state.json`, jadi perubahan dibaca dari snapshot terbaru. Untuk data live dari SQLite, tetap pakai laptop + `BUKA_KANTOR.bat`.
 
 ## Notifikasi Balasan Gmail
-1. Buka `https://script.google.com` dengan akun `fahriramaramadhan@gmail.com`.
-2. Buat project baru, tempel seluruh isi `server/gmail_apps_script.gs`, simpan.
+1. Klik tombol **Pasang & Salin Script** di panel Gmail kantor: kode disalin otomatis dan tab `script.google.com` terbuka. Atau buka manual dengan akun `fahriramaramadhan@gmail.com`.
+2. Tempel kode yang tersalin, simpan.
 3. Deploy → New deployment → Web app: Execute as **Me**, Who has access **Anyone**, lalu salin Web app URL.
 4. Di panel kanan kantor, tempel URL itu ke kolom **Notifikasi Gmail**, klik **Simpan**, lalu **Cek Sekarang**.
 5. Tombol **Buka Gmail (ACC manual)** dipakai bila ada CAPTCHA/konfirmasi login; agen otomatis tidak dapat melewati verifikasi tersebut.

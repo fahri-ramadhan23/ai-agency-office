@@ -34,6 +34,7 @@ import { OfficeCanvas } from './components/OfficeCanvas';
 import { AnalyticsCharts } from './components/AnalyticsCharts';
 import { BrandLogo } from './components/BrandLogo';
 import { OfficeScene } from './scene/OfficeScene';
+import gmailScript from '../server/gmail_apps_script.gs?raw';
 
 const STORAGE_KEY = 'fahri_agent_office_state_v1';
 const GMAIL_URL_KEY = 'fahri_agent_office_gmail_url_v1';
@@ -79,6 +80,7 @@ export function App() {
   const [gmailThreads, setGmailThreads] = useState<GmailThread[]>([]);
   const [gmailStatus, setGmailStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [gmailSyncedAt, setGmailSyncedAt] = useState('');
+  const [gmailCopied, setGmailCopied] = useState(false);
 
   const [targetDiv, setTargetDiv] = useState<AgentId>('engineering');
   const [priority, setPriority] = useState<'Tinggi' | 'Normal'>('Tinggi');
@@ -215,6 +217,30 @@ export function App() {
       setGmailThreads([]);
       setGmailStatus('idle');
     }
+  };
+
+  const installGmailBridge = async () => {
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(gmailScript);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      const ta = document.createElement('textarea');
+      ta.value = gmailScript;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      copied = document.execCommand('copy');
+      ta.remove();
+    }
+    setGmailCopied(copied);
+    window.open('https://script.google.com/home/projects/create', '_blank', 'noopener,noreferrer');
   };
 
   const runHops = useCallback(
@@ -786,6 +812,9 @@ export function App() {
                 <button type="button" className="preset-btn" onClick={saveGmailUrl}>Simpan</button>
               </div>
               <div className="gmail-actions">
+                <button type="button" className="preset-btn" onClick={() => void installGmailBridge()}>
+                  Pasang &amp; Salin Script
+                </button>
                 <button type="button" className="preset-btn" onClick={() => void syncGmail(gmailUrl)} disabled={!gmailUrl || gmailStatus === 'loading'}>
                   <RefreshCw size={11} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} />
                   Cek Sekarang
@@ -799,6 +828,7 @@ export function App() {
                 {gmailStatus === 'loading' && 'Mengambil balasan Gmail...'}
                 {gmailStatus === 'error' && 'Gagal sinkron. Periksa URL Apps Script/akses "Anyone".'}
                 {gmailStatus === 'idle' && 'Belum ada jembatan Gmail. Pasang Apps Script, lalu tempel URL-nya di atas.'}
+                {gmailCopied && ' • Kode Apps Script sudah tersalin ke clipboard.'}
               </p>
               {gmailThreads.length > 0 && (
                 <ul className="gmail-list">
