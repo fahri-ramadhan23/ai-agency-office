@@ -1,27 +1,33 @@
-# Fahri AI Studio — Virtual Multi-Agent Office
+# Fahri Studio — Kantor Virtual 3D Multi-Agent
 
-Pusat kendali visual berbasis web untuk menggambarkan cara kerja sistem AI agent **Moh Fahri Ramadhan** selayaknya kantor modern sungguhan:
+Aplikasi web interaktif 3D bergaya studio arsitektural modern (*Roblox-inspired 3D office*) yang dibangun menggunakan **React + TypeScript + Vite + Three.js** untuk memvisualisasikan cara kerja tim AI agent milik **Moh Fahri Ramadhan**.
 
-- **Ruang Direksi (Founder & CEO — Moh Fahri Ramadhan):** Pengarah strategi, pemberi persetujuan kontrak/proyek, dan pengirim perintah kerja langsung.
-- **Pusat Komando (Operations Manager — Aria):** Menyortir peluang masuk, membagi beban kerja, dan meneruskan persetujuan antar divisi.
-- **Divisi 1 — Job Hunter AI (Raka):** Pemantauan portal proyek (*Projects.co.id*), email balasan media/korporat, dan pencarian peluang baru.
-- **Divisi 2 — Engineering Lab (Dimas):** Pembangunan aplikasi web interaktif, prototipe UI, dan publikasi ke GitHub Pages.
-- **Divisi 3 — Editorial & Docs (Nadia):** Penulisan artikel teknis, spesifikasi SRS, proposal, dan dokumen pendukung.
-- **Divisi 4 — QA & Finance Lead (Bima):** Audit mutu kode/berkas QC serta verifikasi kesiapan penagihan klien.
+## Arsitektur Ruangan & Divisi 3D
+
+- **Ruang Direksi Eksekutif (Boss / CEO — Moh Fahri Ramadhan):** Ruang berpartisi kaca dengan lantai travertine, bingkai foto profil asli, sofa tamu, dan eksekutif berjas biru tua + dasi emas.
+- **Pusat Komando (Operations Manager — Aria):** Meja rapat tim, papan kanban dinding, serta koordinator berseragam blazer indigo & headset komunikasi.
+- **Divisi 1 — Job Hunter AI (Raka):** Pemantau peluang portal *Projects.co.id* dan kotak masuk lamaran jarak jauh.
+- **Divisi 2 — Engineering Lab (Dimas):** Pembangun aplikasi web interaktif, server rack mini, dan deployment GitHub Pages.
+- **Divisi 3 — Editorial & Docs (Nadia):** Penulis naskah media, proposal penawaran, dan spesifikasi SRS.
+- **Divisi 4 — QA & Finance Lead (Bima):** Pengaudit mutu kode/XLSX dan pengawal invoicing klien.
 
 ## Fitur Utama
 
-1. **Denah Kantor Modern Interaktif (SVG):** Ruangan kaca modern dengan staf berseragam tiap divisi, meja kerja, serta animasi paket tugas mengalir di koridor antar ruangan.
-2. **Inspektur Divisi:** Klik ruangan mana pun untuk melihat tanggung jawab, alur serah terima, dan metrik nyata.
-3. **Perintah Langsung CEO:** Form interaktif untuk mengirim tugas baru dari CEO -> Manager -> Divisi -> QA dengan pembaruan grafik, counter KPI, dan log aktivitas real-time.
-4. **Analitik Pure-SVG Zero-Dependency:** Grafik Tren Output Mingguan dan Produktivitas per Divisi berjalan penuh secara lokal maupun di GitHub Pages tanpa ketergantungan CDN eksternal.
+1. **Kantor 3D Interaktif Penuh:** Putar kamera (`OrbitControls`), zoom, atau gunakan preset kamera (*Seluruh Kantor*, *Ruang CEO*, *Ruang Manager*, *4 Divisi Kerja*).
+2. **Karakter Berseragam Berjalan Antar Ruangan:** Setiap agen berjalan melewati koridor kaca membawa map tugas dari satu ruangan ke ruangan tujuan saat koordinasi berlangsung.
+3. **Perintah Langsung CEO & Analitik:** Kirim instruksi proyek langsung dari HUD untuk melihat karakter 3D mengeksekusi alur kerja, diikuti pembaruan KPI, grafik mingguan, grafik produktivitas divisi, dan log aktivitas.
 
-## Cara Menjalankan Lokal
-
-Buka langsung `index.html` di browser, atau jalankan web server lokal sederhana:
+## Menjalankan Secara Lokal
 
 ```bash
-python -m http.server 8080
+npm install
+npm run dev
 ```
 
-Live showcase terintegrasi di portofolio: [https://fahri-ramadhan23.github.io/porto-baru/ai-office/](https://fahri-ramadhan23.github.io/porto-baru/ai-office/)
+Build produksi TypeScript + Vite:
+
+```bash
+npm run build
+```
+
+Live web: [https://fahri-ramadhan23.github.io/porto-baru/ai-office/](https://fahri-ramadhan23.github.io/porto-baru/ai-office/)
