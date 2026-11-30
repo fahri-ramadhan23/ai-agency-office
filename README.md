@@ -21,4 +21,16 @@ npm run office
 
 Lalu buka `http://127.0.0.1:4177`.
 
-Hasil akhir tidak dipublikasikan di sini. Untuk menjalankan dan melihatnya, kloning repositori ini lalu jalankan `npm install && npm run dev`.
+## Cara Membuka Kantor Setelah Laptop Dinyalakan Ulang
+1. Buka folder `ai-agency-office` di laptop, lalu klik **dua kali** `BUKA_KANTOR.bat`.
+2. Tunggu sampai jendela server menampilkan `FAHRI AGENT OFFICE (SQLite + SSE) aktif di http://127.0.0.1:4177`.
+3. Browser otomatis membuka `http://127.0.0.1:4177` — di situlah kantor 3D, antrean CEO, grafik, dan log aktivitas dipantau.
+4. Menutup jendela **Fahri Agent Office Server** akan menghentikan kantor; buka lagi `.bat` itu untuk menyalakannya kembali.
+
+Catatan: GitHub hanya menyimpan kode mentah (backup/sinkron). Data SQLite (`data/fahri_office.db`) sengaja tidak di-upload demi kerahasiaan, sehingga akan dibuat ulang otomatis dengan data awal jika menjalankan di laptop/clone baru.
+
+## Sinkronisasi ke GitHub
+```bash
+git pull origin main
+git add -A && git commit -m "Update kantor" && git push origin main
+```
