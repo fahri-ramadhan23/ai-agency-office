@@ -21,4 +21,4 @@ npm run office
 
 Lalu buka `http://127.0.0.1:4177`.
 
-Live web snapshot: [https://fahri-ramadhan23.github.io/porto-baru/ai-office/](https://fahri-ramadhan23.github.io/porto-baru/ai-office/)
+Hasil akhir tidak dipublikasikan di sini. Untuk menjalankan dan melihatnya, kloning repositori ini lalu jalankan `npm install && npm run dev`.

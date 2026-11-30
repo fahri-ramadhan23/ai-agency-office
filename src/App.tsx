@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronUp,
   Database,
-  ExternalLink,
   Pause,
   Play,
   Send,
@@ -520,15 +519,9 @@ export function App() {
             <span>{isPlaying ? 'Jeda' : 'Jalan'}</span>
           </button>
 
-          <a
-            className="hud-btn hud-btn-primary"
-            href="https://fahri-ramadhan23.github.io/porto-baru/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span>Portofolio</span>
-            <ExternalLink size={13} />
-          </a>
+          <span className="hud-btn hud-btn-primary">
+            <span>Fahri Agent Office</span>
+          </span>
         </div>
       </header>
 
